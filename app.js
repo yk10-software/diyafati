@@ -206,23 +206,28 @@
       </button>`;
     const list = [all, ...categories];
     const el = $('#chips');
-    el.innerHTML = list.map(c => item(c)).join('');
+    // الأقسام جوا track لحتى نحرّكها بـ transform (كرت الشاشة بيحرّكها، مو الجافاسكربت)
+    el.innerHTML = `<div class="cats-track">${list.map(c => item(c)).join('')}</div>`;
     // الأقسام بتمشي لحالها (طلب عبد الرحمن). لحتى ما يخلص الشريط، منكرر الأقسام مرة تانية
     // (مخفية عن قارئ الشاشة). إذا الأقسام قليلة وبتساع بالشاشة، أو «تقليل الحركة» مفعّل، ما منحرّك
     const loop = !REDUCE_MOTION.matches && el.scrollWidth > el.clientWidth + 8;
-    if (loop) el.insertAdjacentHTML('beforeend', list.map(c => item(c, true)).join(''));
+    if (loop) el.firstElementChild.insertAdjacentHTML('beforeend', list.map(c => item(c, true)).join(''));
     el.classList.toggle('looping', loop);
+    drift.running = false;
     drift.width = 0;
-    wakeDrift();
+    updateDrift();
   }
 
   /* ---------- الأقسام المتحركة ----------
      الشريط بيمشي شوي شوي لليمين بلا نهاية (30 بكسل بالثانية).
+     الحركة بـ CSS animation على transform، يعني كرت الشاشة بيحرّكها وما في جافاسكربت بكل فريم
+     (النسخة الأولى كانت بتغيّر scrollLeft 60 مرة بالثانية، وكانت تقيلة عالموبايلات).
      بيوقف: إذا الزبون لمسه أو سحبه (وبيرجع بعد 4 ثواني)، أو اختار قسم، أو عم يبحث،
      أو الشريط مو بالشاشة، أو الصفحة بالخلفية، أو في نافذة مفتوحة.
-     لما ما يكون في حركة منفحص كل ثانية بس، مو كل فريم، لحتى ما ياكل بطارية. */
+     لما الزبون يلمسه منحوّل مكان الحركة لـ scrollLeft، لحتى يسحب من نفس المكان اللي شافه. */
   const REDUCE_MOTION = matchMedia('(prefers-reduced-motion: reduce)');
-  const drift = { pos: 0, last: 0, until: 0, seen: true, raf: 0, timer: 0, width: 0 };
+  const DRIFT_SPEED = 30;   // بكسل بالثانية
+  const drift = { running: false, until: 0, seen: true, timer: 0, width: 0 };
 
   function driftCan() {
     const el = $('#chips');
@@ -241,39 +246,60 @@
     return drift.width;
   }
 
-  function driftTick(t) {
-    drift.raf = 0;
-    if (!driftCan()) { wakeDrift(1000); return; }
-    const el = $('#chips');
-    const w = driftWidth();
-    if (!w) return;
-    const dt = drift.last ? Math.min(64, t - drift.last) : 0;
-    drift.last = t;
-    drift.pos = (drift.pos + dt * 0.03) % w;
-    // RTL: scrollLeft بيمشي بالسالب
-    el.scrollLeft = -drift.pos;
-    drift.raf = requestAnimationFrame(driftTick);
+  // وين واصلة الحركة هلق (بالبكسل)
+  function driftOffset(track) {
+    const m = new DOMMatrixReadOnly(getComputedStyle(track).transform);
+    return Math.abs(m.m41);
   }
 
-  function wakeDrift(delay) {
+  function startDrift() {
+    const el = $('#chips');
+    const track = el.firstElementChild;
+    const w = driftWidth();
+    if (!track || !w) return;
+    // منكمّل من وين ما وقّف الزبون: منرجّع scrollLeft لـ 0 ومنبلّش الحركة من نفس المسافة
+    const from = Math.abs(el.scrollLeft) % w;
+    const dur = w / DRIFT_SPEED;
+    el.scrollLeft = 0;
+    track.style.setProperty('--loop', `${w}px`);
+    track.style.animationDuration = `${dur}s`;
+    track.style.animationDelay = `${-(from / w) * dur}s`;
+    track.classList.add('drifting');
+    track.classList.remove('held');
+    drift.running = true;
+  }
+
+  // بيوقف الحركة، وبيحط الشريط بنفس المكان كـ scrollLeft لحتى الزبون يقدر يسحبه
+  function stopDrift() {
+    const el = $('#chips');
+    const track = el.firstElementChild;
+    if (!track || !drift.running) return;
+    const x = driftOffset(track);
+    track.classList.remove('drifting', 'held');
+    drift.running = false;
+    el.scrollLeft = -x;   // RTL: scrollLeft بالسالب
+  }
+
+  // منفحص الحالة عند الأحداث، ومرة كل ثانية بس (مو كل فريم)
+  function updateDrift() {
     clearTimeout(drift.timer);
-    if (drift.raf) return;
-    const go = () => {
-      if (drift.raf) return;
-      if (!driftCan()) { drift.timer = setTimeout(go, 1000); return; }
-      // منكمّل من وين ما وقّف الزبون
-      drift.pos = Math.abs($('#chips').scrollLeft) % (driftWidth() || 1);
-      drift.last = 0;
-      drift.raf = requestAnimationFrame(driftTick);
-    };
-    if (delay) drift.timer = setTimeout(go, delay); else go();
+    const el = $('#chips');
+    if (!el.classList.contains('looping')) return;
+    const can = driftCan();
+    const track = el.firstElementChild;
+    if (can && !drift.running) startDrift();
+    else if (!can && drift.running) {
+      // وقفة مؤقتة (الشريط مو بالشاشة أو في نافذة): منوقّف الحركة بمكانها
+      if (performance.now() > drift.until && activeCat === 'all' && !query) track.classList.add('held');
+      else stopDrift();
+    } else if (can && drift.running) track.classList.remove('held');
+    drift.timer = setTimeout(updateDrift, 1000);
   }
 
   function pauseDrift() {
     drift.until = performance.now() + 4000;
-    cancelAnimationFrame(drift.raf);
-    drift.raf = 0;
-    wakeDrift(4100);
+    stopDrift();
+    updateDrift();
   }
 
   function bindDrift() {
@@ -281,14 +307,15 @@
     ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(ev => el.addEventListener(ev, pauseDrift, { passive: true }));
     // لما يسحب الزبون لآخر النسخة، منرجّعه لنفس المكان بالنسخة الأولى بلا ما يحس
     el.addEventListener('scroll', () => {
+      if (drift.running) return;
       const w = driftWidth();
       if (w && Math.abs(el.scrollLeft) >= w) el.scrollLeft = -(Math.abs(el.scrollLeft) - w);
     }, { passive: true });
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([e]) => { drift.seen = e.isIntersecting; if (drift.seen) wakeDrift(); }).observe(el);
+      new IntersectionObserver(([e]) => { drift.seen = e.isIntersecting; updateDrift(); }).observe(el);
     }
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeDrift(); });
-    addEventListener('resize', () => { drift.width = 0; });
+    document.addEventListener('visibilitychange', updateDrift);
+    addEventListener('resize', () => { stopDrift(); drift.width = 0; updateDrift(); });
     REDUCE_MOTION.addEventListener?.('change', renderChips);
   }
 
@@ -2121,7 +2148,7 @@
       renderChips();
       renderGrid();
     });
-    $('#search').addEventListener('input', e => { query = e.target.value; renderGrid(); if (!query) wakeDrift(); });
+    $('#search').addEventListener('input', e => { query = e.target.value; renderGrid(); updateDrift(); });
     $('#grid').addEventListener('click', e => {
       const add = e.target.closest('[data-add]');
       if (add) {

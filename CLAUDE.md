@@ -165,3 +165,4 @@
 - الـSQL بيشغّله يزن من **SQL Editor** بلوحة Supabase. اكتبه بملفات مرتبة بمجلد `supabase/` (مثلاً `01_schema.sql` و `02_policies.sql` و `03_functions.sql` و `04_seed.sql`)، واشرحله كل خطوة.
 - مفاتيح Supabase: الـ `anon key` والـ URL بيتحطوا بملف `config.js`. ممنوع تحط `service_role` بأي ملف بالريبو.
 - يزن بيستعمل GitHub org اسمها `yk10-software`. هالريبو **public**، فلا تحط فيه أسرار ولا معلومات شخصية ولا مبالغ الاتفاق.
+- **الريبو لازم يضل public:** Netlify المجاني ما بيرفع من ريبو خاص لمنظمة («organization-owned private repository»، الرفعات بتفشل بـ «Unsupported repository type»). صار هالشي بـ 4/12/2026 ورجّعناه public بـ 5/12.

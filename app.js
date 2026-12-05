@@ -196,14 +196,100 @@
     if (activeCat !== 'all' && !findCat(activeCat)) activeCat = 'all';
     const all = { id: 'all', name: 'الكل' };
     // القسم بصورته بقوس كبير، واللي ما إله صورة بياخد لوغو ضيافتي بنفس القوس
-    $('#chips').innerHTML = [all, ...categories].map(c => `
-      <button class="cat" data-cat="${c.id}" aria-pressed="${c.id === activeCat}">
+    const item = (c, dup) => `
+      <button class="cat${dup ? ' dup' : ''}" data-cat="${c.id}" aria-pressed="${c.id === activeCat}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>
         <span class="arch${c.image ? '' : ' plain'}">
           <img src="${c.image ? escapeHTML(c.image) : 'img/logo-mark.png'}" alt="" loading="lazy">
           ${c.coming_soon ? '<small>قريباً</small>' : ''}
         </span>
         <span class="nm">${escapeHTML(c.name)}</span>
-      </button>`).join('');
+      </button>`;
+    const list = [all, ...categories];
+    const el = $('#chips');
+    el.innerHTML = list.map(c => item(c)).join('');
+    // الأقسام بتمشي لحالها (طلب عبد الرحمن). لحتى ما يخلص الشريط، منكرر الأقسام مرة تانية
+    // (مخفية عن قارئ الشاشة). إذا الأقسام قليلة وبتساع بالشاشة، أو «تقليل الحركة» مفعّل، ما منحرّك
+    const loop = !REDUCE_MOTION.matches && el.scrollWidth > el.clientWidth + 8;
+    if (loop) el.insertAdjacentHTML('beforeend', list.map(c => item(c, true)).join(''));
+    el.classList.toggle('looping', loop);
+    drift.width = 0;
+    wakeDrift();
+  }
+
+  /* ---------- الأقسام المتحركة ----------
+     الشريط بيمشي شوي شوي لليمين بلا نهاية (30 بكسل بالثانية).
+     بيوقف: إذا الزبون لمسه أو سحبه (وبيرجع بعد 4 ثواني)، أو اختار قسم، أو عم يبحث،
+     أو الشريط مو بالشاشة، أو الصفحة بالخلفية، أو في نافذة مفتوحة.
+     لما ما يكون في حركة منفحص كل ثانية بس، مو كل فريم، لحتى ما ياكل بطارية. */
+  const REDUCE_MOTION = matchMedia('(prefers-reduced-motion: reduce)');
+  const drift = { pos: 0, last: 0, until: 0, seen: true, raf: 0, timer: 0, width: 0 };
+
+  function driftCan() {
+    const el = $('#chips');
+    return el.classList.contains('looping') && activeCat === 'all' && !query && drift.seen
+      && !document.hidden && !document.querySelector('.overlay') && performance.now() > drift.until;
+  }
+
+  // عرض المجموعة الأولى = المسافة بين أول قسم وأول نسخة منه
+  function driftWidth() {
+    if (!drift.width) {
+      const el = $('#chips');
+      const first = el.querySelector('.cat');
+      const dup = el.querySelector('.cat.dup');
+      drift.width = first && dup ? Math.abs(dup.offsetLeft - first.offsetLeft) : 0;
+    }
+    return drift.width;
+  }
+
+  function driftTick(t) {
+    drift.raf = 0;
+    if (!driftCan()) { wakeDrift(1000); return; }
+    const el = $('#chips');
+    const w = driftWidth();
+    if (!w) return;
+    const dt = drift.last ? Math.min(64, t - drift.last) : 0;
+    drift.last = t;
+    drift.pos = (drift.pos + dt * 0.03) % w;
+    // RTL: scrollLeft بيمشي بالسالب
+    el.scrollLeft = -drift.pos;
+    drift.raf = requestAnimationFrame(driftTick);
+  }
+
+  function wakeDrift(delay) {
+    clearTimeout(drift.timer);
+    if (drift.raf) return;
+    const go = () => {
+      if (drift.raf) return;
+      if (!driftCan()) { drift.timer = setTimeout(go, 1000); return; }
+      // منكمّل من وين ما وقّف الزبون
+      drift.pos = Math.abs($('#chips').scrollLeft) % (driftWidth() || 1);
+      drift.last = 0;
+      drift.raf = requestAnimationFrame(driftTick);
+    };
+    if (delay) drift.timer = setTimeout(go, delay); else go();
+  }
+
+  function pauseDrift() {
+    drift.until = performance.now() + 4000;
+    cancelAnimationFrame(drift.raf);
+    drift.raf = 0;
+    wakeDrift(4100);
+  }
+
+  function bindDrift() {
+    const el = $('#chips');
+    ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(ev => el.addEventListener(ev, pauseDrift, { passive: true }));
+    // لما يسحب الزبون لآخر النسخة، منرجّعه لنفس المكان بالنسخة الأولى بلا ما يحس
+    el.addEventListener('scroll', () => {
+      const w = driftWidth();
+      if (w && Math.abs(el.scrollLeft) >= w) el.scrollLeft = -(Math.abs(el.scrollLeft) - w);
+    }, { passive: true });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => { drift.seen = e.isIntersecting; if (drift.seen) wakeDrift(); }).observe(el);
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeDrift(); });
+    addEventListener('resize', () => { drift.width = 0; });
+    REDUCE_MOTION.addEventListener?.('change', renderChips);
   }
 
   function renderGrid() {
@@ -2027,6 +2113,7 @@
   function bind() {
     bindFeatured();
     bindHero();
+    bindDrift();
     $('#chips').addEventListener('click', e => {
       const b = e.target.closest('[data-cat]');
       if (!b) return;
@@ -2034,7 +2121,7 @@
       renderChips();
       renderGrid();
     });
-    $('#search').addEventListener('input', e => { query = e.target.value; renderGrid(); });
+    $('#search').addEventListener('input', e => { query = e.target.value; renderGrid(); if (!query) wakeDrift(); });
     $('#grid').addEventListener('click', e => {
       const add = e.target.closest('[data-add]');
       if (add) {

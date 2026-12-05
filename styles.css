@@ -233,7 +233,7 @@ button { cursor: pointer; }
 .card .photo .ph { width: 100%; height: 100%; border-radius: 0; }
 .card .photo .ph img { width: 34%; height: auto; object-fit: contain; }
 .card.off .photo > img { filter: grayscale(1); opacity: .5; }
-.card .out { position: absolute; top: 10px; right: 10px; font-size: 12px; font-weight: 600; color: #B4561F; background: #FBE9DC; border-radius: 8px; padding: 2px 8px; }
+.card .out { display: inline-block; margin: 6px 0 0; font-size: 12px; font-weight: 600; color: #B4561F; background: #FBE9DC; border-radius: 8px; padding: 2px 8px; }
 .price s { color: var(--muted); font-weight: 400; font-size: 13px; }
 
 .empty { padding: 40px 24px; text-align: center; color: var(--muted); }

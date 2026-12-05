@@ -9,6 +9,8 @@
 
   // قسم بوكسات أو صحون؟ (أصنافه بتنطلب معبّاية)
   const isBoxCat = id => !!(state.cats.find(c => c.id === id) || {}).is_boxes;
+  // أجرة التعبئة للصحون بس (قرار عبد الرحمن 5/12/2026): قسم معبّى واسمه فيه «صحن» أو «صحون»
+  const isPlateCat = id => { const c = state.cats.find(x => x.id === id); return !!(c && c.is_boxes && /صح(ن|ون)/.test(c.name)); };
   const feeMode = p => p.fill_fee_ask ? 'ask' : p.fill_fee_max != null ? 'range' : p.fill_fee_min ? 'fixed' : 'none';
   const UNITS = ['كيلو', 'قطعة', 'علبة', 'باقة'];
   const NOTE_DEFAULT = 'اكتب التفاصيل اللي بدك ياها (اسم، تاريخ...)';
@@ -184,8 +186,8 @@
             <option value="1" ${Number(p.qty_step) === 1 ? 'selected' : ''}>كيلو</option>
           </select>
         </label>
-        <!-- أجرة التعبئة والتزيين: للبوكسات والصحون بس، وبتنضاف إذا انطلب معبّى (ملف 26) -->
-        <div class="field" data-f="fee" id="feeField" ${isBoxCat(p.category_id) ? '' : 'hidden'}>
+        <!-- أجرة التعبئة والتزيين: للصحون بس، وبتنضاف إذا انطلب معبّى (ملف 26) -->
+        <div class="field" data-f="fee" id="feeField" ${isPlateCat(p.category_id) ? '' : 'hidden'}>
           <span>أجرة التعبئة والتزيين <small>(إذا انطلب معبّى)</small></span>
           <select name="fee_mode">
             <option value="none" ${feeMode(p) === 'none' ? 'selected' : ''}>بلا أجرة</option>
@@ -253,7 +255,7 @@
 
     sheet.addEventListener('change', async e => {
       if (e.target.name === 'custom') { $('#noteField', sheet).hidden = !e.target.checked; return; }
-      if (e.target.name === 'category_id') { $('#feeField', sheet).hidden = !isBoxCat(Number(e.target.value)); return; }
+      if (e.target.name === 'category_id') { $('#feeField', sheet).hidden = !isPlateCat(Number(e.target.value)); return; }
       if (e.target.name === 'fee_mode') {
         const m = e.target.value;
         $('#feeNums', sheet).hidden = !['fixed', 'range'].includes(m);
@@ -296,7 +298,7 @@
       const badPieces = pieces !== null && !(Number.isInteger(pieces) && pieces > 0);
       form.querySelector('[data-f="pieces"]').classList.toggle('invalid', badPieces);
       // الأجرة: ثابتة = مبلغ واحد، بين وبين = التاني أكبر من الأول
-      const boxCat = isBoxCat(Number(f.category_id.value));
+      const boxCat = isPlateCat(Number(f.category_id.value));
       const mode = boxCat ? f.fee_mode.value : 'none';
       const feeMin = ['fixed', 'range'].includes(mode) ? A.num(f.fee_min.value) : null;
       const feeMax = mode === 'range' ? A.num(f.fee_max.value) : null;

@@ -341,16 +341,17 @@
     }
     grid.innerHTML = list.map(p => {
       const ok = canOrder(p);
-      const tag = !ok ? `<span class="out">${isSoon(p) ? 'قريباً' : 'خلص'}</span>` : '';
+      // «خلص» تحت السعر، لأن زاوية القوس كانت بتقص الإشارة فوق الصورة
+      const tag = !ok ? `<p class="out">${isSoon(p) ? 'قريباً' : 'خلص هلق'}</p>` : '';
       return `
       <article class="card${ok ? '' : ' off'}" data-open="${p.id}">
         <div class="photo">
           ${photo(p.images[0], p.images[0] ? '' : p.name, true)}
-          ${tag}
           ${ok ? `<button class="add" data-add="${p.id}" aria-label="أضف ${escapeHTML(p.name)} للسلة">${ICON.plus}</button>` : ''}
         </div>
         <h3><button class="name-btn" data-open="${p.id}">${escapeHTML(p.name)}</button></h3>
         <p class="price">${priceHTML(p)}</p>
+        ${tag}
       </article>`;
     }).join('');
   }

@@ -1,10 +1,10 @@
 /* ضيافتي — بيخلّي التطبيق يفتح بسرعة وحتى لو النت ضعيف.
    كل ما تعدّل ملفات وترفعها، كبّر رقم النسخة هون، وكمان رقم ?v= بـ index.html و admin.html وبالقائمة تحت. */
-const CACHE = 'diyafati-v40';
+const CACHE = 'diyafati-v41';
 const SHELL = [
-  './', 'index.html', 'admin.html', 'styles.css?v=38', 'data.js?v=38', 'app.js?v=38', 'admin.js?v=38',
-  'reset.html', 'privacy.html', 'config.js?v=38', 'api.js?v=38', 'supa.js?v=38', 'reset.js?v=38',
-  'admin-home.js?v=38', 'admin-orders.js?v=38', 'admin-coupons.js?v=38', 'admin-products.js?v=38', 'admin-categories.js?v=38', 'admin-hero.js?v=38', 'admin-stories.js?v=38', 'admin-reviews.js?v=38', 'admin-broadcast.js?v=38', 'admin-help.js?v=38', 'admin-settings.js?v=38', 'admin-push.js?v=38',
+  './', 'index.html', 'admin.html', 'styles.css?v=39', 'data.js?v=39', 'app.js?v=39', 'admin.js?v=39',
+  'reset.html', 'privacy.html', 'config.js?v=39', 'api.js?v=39', 'supa.js?v=39', 'reset.js?v=39',
+  'admin-home.js?v=39', 'admin-orders.js?v=39', 'admin-coupons.js?v=39', 'admin-products.js?v=39', 'admin-categories.js?v=39', 'admin-hero.js?v=39', 'admin-stories.js?v=39', 'admin-reviews.js?v=39', 'admin-broadcast.js?v=39', 'admin-help.js?v=39', 'admin-settings.js?v=39', 'admin-push.js?v=39',
   'manifest.webmanifest', 'admin.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-64.png',
   'img/logo-mark.png', 'img/logo-word.png', 'img/logo-full.png',

@@ -25,9 +25,61 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="ضيافتي">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="stylesheet" href="styles.css?v=38">
+  <link rel="stylesheet" href="styles.css?v=39">
 </head>
 <body>
+  <!-- الصفحة الافتتاحية: اللوغو بالنص مع حركة، وتحته العبارة. بتطلع مرة وحدة بكل زيارة (sessionStorage).
+       في 3 أشكال: a القوس، b التجميع، c لمعة الذهب. للتجربة: ?splash=a أو b أو c
+       اللي بيختاره العميل بينحط بـ SPLASH_DEFAULT تحت. فاضي = ما بتطلع إلا بالتجربة.
+       الكبسة بتسكّرها، وما بتطلع إذا الزبون جاي من إشعار طلب (?order=). -->
+  <div id="splash" class="splash" hidden aria-hidden="true">
+    <div class="sp-stage">
+      <span class="sp-arch"></span>
+      <svg class="sp-mark" viewBox="0 0 100 106" aria-hidden="true">
+        <path class="sp-d sp-d1" pathLength="1" d="M29.5 3.5 H70.5 V18.5 A20.5 20.5 0 0 1 29.5 18.5 Z"/>
+        <path class="sp-d sp-d2" pathLength="1" d="M70.5 102.5 H29.5 V87.5 A20.5 20.5 0 0 1 70.5 87.5 Z"/>
+        <path class="sp-d sp-d3" pathLength="1" d="M3 73.5 V32.5 H18 A20.5 20.5 0 0 1 18 73.5 Z"/>
+        <path class="sp-d sp-d4" pathLength="1" d="M97 32.5 V73.5 H82 A20.5 20.5 0 0 1 82 32.5 Z"/>
+        <path class="sp-b sp-b1" pathLength="1" d="M24 17 H16 V27"/>
+        <path class="sp-b sp-b2" pathLength="1" d="M76 17 H84 V27"/>
+        <path class="sp-b sp-b3" pathLength="1" d="M16 79 V89 H24"/>
+        <path class="sp-b sp-b4" pathLength="1" d="M84 79 V89 H76"/>
+        <circle class="sp-dot" cx="50" cy="53" r="5.6"/>
+      </svg>
+      <span class="sp-shine"></span>
+    </div>
+    <span class="sp-word"></span>
+    <p class="sp-line"><span>من المحل لبيتك</span> <span>اختار ضيافتك</span> <span>بكل حُب</span></p>
+  </div>
+  <script>
+    (function () {
+      var SPLASH_DEFAULT = '';   // بعد ما يختار عبد الرحمن: 'a' أو 'b' أو 'c'
+      var s = document.getElementById('splash');
+      var q = new URLSearchParams(location.search);
+      var v = q.get('splash');
+      var seen = false;
+      try { seen = !!sessionStorage.getItem('diyafati_splash'); } catch (e) {}
+      if (!/^[abc]$/.test(v || '')) {
+        if (!SPLASH_DEFAULT || seen || q.has('order')) { s.remove(); return; }
+        v = SPLASH_DEFAULT;
+      }
+      try { sessionStorage.setItem('diyafati_splash', '1'); } catch (e) {}
+      s.setAttribute('data-v', v);
+      s.hidden = false;
+      document.documentElement.classList.add('splash-on');
+      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var closed = false;
+      function close() {
+        if (closed) return;
+        closed = true;
+        s.classList.add('sp-out');
+        document.documentElement.classList.remove('splash-on');
+        setTimeout(function () { s.remove(); }, 700);
+      }
+      setTimeout(close, reduce ? 1300 : 3400);
+      s.addEventListener('click', close);
+    })();
+  </script>
   <div class="app store">
     <div class="shelf">
       <header class="topbar">
@@ -118,9 +170,9 @@
     <span id="cartBarTotal"></span>
   </button>
 
-  <script src="config.js?v=38"></script>
-  <script src="api.js?v=38"></script>
-  <script src="data.js?v=38"></script>
-  <script src="app.js?v=38"></script>
+  <script src="config.js?v=39"></script>
+  <script src="api.js?v=39"></script>
+  <script src="data.js?v=39"></script>
+  <script src="app.js?v=39"></script>
 </body>
 </html>

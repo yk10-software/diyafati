@@ -990,3 +990,70 @@ html.splash-on { overflow: hidden; }
   .splash .sp-shine { display: none; }
   .splash.sp-out { animation: spFade .4s ease forwards !important; }
 }
+
+/* ---------- d: الهدية ----------
+   علبة كاكاو بشريطة زبدية بتنزل وبتنط، الغطا بيرتجف وبيطير، اللوغو بيطلع من العلبة، وحبات ملبّس بتنتشر */
+.sp-box, .sp-burst, .sp-candy, .sp-road { display: none; }
+.splash[data-v="d"] { background: var(--butter-soft); }
+.splash[data-v="d"] .sp-box { display: block; position: absolute; bottom: -10px; left: 50%; width: 150px; height: 96px; margin-left: -75px; animation: spBoxDrop .6s cubic-bezier(.34,1.4,.64,1) both, spBoxSink .45s ease 1.25s forwards; }
+.splash[data-v="d"] .sp-box b { position: absolute; inset: 0; background: var(--cocoa); border-radius: 4px 4px 12px 12px; }
+.splash[data-v="d"] .sp-box b::after { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 14px; margin-left: -7px; background: var(--butter); }
+.splash[data-v="d"] .sp-lid { position: absolute; z-index: 1; left: -10px; right: -10px; top: -24px; height: 26px; background: #4A311B; border-radius: 6px; transform-origin: 20% 100%; animation: spLidShake .3s ease .6s 2, spLidOff .5s cubic-bezier(.4,0,.9,.6) 1.05s forwards; }
+.splash[data-v="d"] .sp-lid::after { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 14px; margin-left: -7px; background: var(--butter); }
+.splash[data-v="d"] .sp-lid i { position: absolute; left: 50%; top: -18px; width: 44px; height: 20px; margin-left: -22px; border: 4px solid var(--butter); border-radius: 50% 50% 0 0 / 100% 100% 0 0; border-bottom: 0; }
+.splash[data-v="d"] .sp-mark { opacity: 0; animation: spOutOfBox .6s cubic-bezier(.34,1.45,.64,1) 1.15s forwards; }
+.splash[data-v="d"] .sp-burst { display: block; position: absolute; left: 50%; top: 55%; }
+.splash[data-v="d"] .sp-burst i { position: absolute; width: 13px; height: 17px; margin: -8px 0 0 -6px; border-radius: 50%; background: var(--foil); opacity: 0; animation: spBurst .9s cubic-bezier(.2,.7,.3,1) 1.2s forwards; }
+.splash[data-v="d"] .sp-burst i[style*="--k:1"] { background: #F6C9D2; }
+.splash[data-v="d"] .sp-burst i[style*="--k:2"] { background: #CFE4F2; }
+.splash[data-v="d"] .sp-burst i[style*="--k:3"] { background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.splash[data-v="d"] .sp-word { animation: spRise .55s ease 1.7s both; }
+.splash[data-v="d"] .sp-line span { animation: spRise .5s ease both; }
+.splash[data-v="d"] .sp-line span:nth-child(1) { animation-delay: 1.95s; }
+.splash[data-v="d"] .sp-line span:nth-child(2) { animation-delay: 2.1s; }
+.splash[data-v="d"] .sp-line span:nth-child(3) { animation-delay: 2.25s; }
+.splash[data-v="d"].sp-out { animation: spLift .6s ease forwards; }
+
+/* ---------- e: من المحل لبيتك ----------
+   المحل يمين والبيت يسار، الطريق بينرسم منقّط ونقطة التوصيل بتمشي عليه، البيت بيطلع فيه قلب،
+   بعدين المشهد بيختفي واللوغو بيطلع مكانه */
+.splash[data-v="e"] .sp-road { display: block; position: absolute; left: 50%; top: 50%; width: 340px; margin: -90px 0 0 -170px; overflow: visible; animation: spFade .4s ease 2.05s forwards; }
+.splash[data-v="e"] .sp-path { fill: none; stroke: var(--foil); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: .02 .025; stroke-dashoffset: 0; clip-path: inset(0 0 0 100%); animation: spRoad 1.3s ease-in-out .45s forwards; }
+.splash[data-v="e"] .sp-shop, .splash[data-v="e"] .sp-home { fill: var(--cocoa); transform-box: fill-box; transform-origin: 50% 100%; animation: spPop .4s cubic-bezier(.34,1.56,.64,1) both; }
+.splash[data-v="e"] .sp-shop { animation-delay: .1s; }
+.splash[data-v="e"] .sp-home { animation-delay: .25s; }
+.splash[data-v="e"] .sp-door { fill: var(--butter); }
+.splash[data-v="e"] .sp-heart { fill: #F6C9D2; transform-box: fill-box; transform-origin: center; animation: spPop .4s cubic-bezier(.34,1.56,.64,1) 1.75s both; }
+.splash[data-v="e"] .sp-van { fill: var(--butter); stroke: var(--cocoa); stroke-width: 2.5; }
+.splash[data-v="e"] .sp-stage, .splash[data-v="e"] .sp-word, .splash[data-v="e"] .sp-line { opacity: 0; }
+.splash[data-v="e"] .sp-stage { animation: spPopIn .55s cubic-bezier(.34,1.45,.64,1) 2.2s forwards; }
+.splash[data-v="e"] .sp-word { animation: spRiseIn .5s ease 2.4s forwards; }
+.splash[data-v="e"] .sp-line { animation: spRiseIn .5s ease 2.55s forwards; }
+.splash[data-v="e"].sp-out { animation: spLift .6s ease forwards; }
+
+/* ---------- f: الملبّس ----------
+   حبات ملبّس زهر وسماوي وأبيض ودهبي بتنزل من فوق وبتصفّ دايرة حول اللوغو، واللوغو بينبض بالنص */
+.splash[data-v="f"] .sp-candy { display: block; position: absolute; left: 50%; top: 50%; }
+.splash[data-v="f"] .sp-candy i { position: absolute; width: 16px; height: 22px; margin: -11px 0 0 -8px; border-radius: 50%; box-shadow: inset -3px -4px 0 rgba(93,62,34,.12), 0 1px 2px rgba(93,62,34,.15); transform: translate(var(--x), var(--y)) rotate(var(--r)); animation: spCandyFall .8s cubic-bezier(.3,1.35,.6,1) var(--t) both; }
+.splash[data-v="f"] .sp-mark { opacity: 0; animation: spPopIn .55s cubic-bezier(.34,1.56,.64,1) 1.05s forwards; }
+.splash[data-v="f"] .sp-stage { margin: 18px 0 30px; }
+.splash[data-v="f"] .sp-word { animation: spRise .55s ease 1.5s both; }
+.splash[data-v="f"] .sp-line { animation: spRise .55s ease 1.75s both; }
+.splash[data-v="f"].sp-out { animation: spFadeScale .55s ease forwards; }
+
+@keyframes spBoxDrop { from { transform: translateY(-60vh); } }
+@keyframes spBoxSink { to { transform: translateY(40px); opacity: 0; } }
+@keyframes spLidShake { 25% { transform: rotate(-6deg); } 75% { transform: rotate(5deg); } }
+@keyframes spLidOff { to { transform: translate(-70px, -160px) rotate(-50deg); opacity: 0; } }
+@keyframes spOutOfBox { from { opacity: 0; transform: translateY(50px) scale(.4); } to { opacity: 1; transform: none; } }
+@keyframes spBurst { 0% { opacity: 0; transform: none; } 15% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1.6 * var(--d) - 50px)); } }
+@keyframes spRoad { to { clip-path: inset(0 0 0 0); } }
+@keyframes spPopIn { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: none; } }
+@keyframes spRiseIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes spCandyFall { from { transform: translate(var(--x), -70vh) rotate(calc(var(--r) - 200deg)); } }
+@keyframes spFadeScale { to { opacity: 0; transform: scale(1.08); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .splash[data-v="e"] .sp-road, .splash[data-v="d"] .sp-box, .splash[data-v="d"] .sp-burst { display: none; }
+  .splash[data-v="d"] .sp-mark, .splash[data-v="e"] .sp-stage, .splash[data-v="e"] .sp-word, .splash[data-v="e"] .sp-line, .splash[data-v="f"] .sp-mark { opacity: 1; }
+}

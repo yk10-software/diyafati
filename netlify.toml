@@ -13,7 +13,8 @@
 # حماية عامة لكل الصفحات (من فحص ما قبل الإطلاق):
 # nosniff: المتصفح ما بيخمّن نوع الملف. frame-ancestors: ما حدا بيحط الموقع جوا موقع تاني.
 # Referrer-Policy: ما منبعت الرابط الكامل لمواقع تانية. Permissions-Policy: ما منطلب كاميرا ولا مايك ولا موقع.
-# ما في script-src بالـ CSP لأنو في سكربتات صغيرة جوا admin.html و privacy.html و reset.html.
+# script-src: بس ملفاتنا ومكتبة supabase-js من jsDelivr. ما في أي سكربت inline ولا onclick/onerror بالصفحات
+# (انتقلوا لملفات: splash.js و admin-nav.js و privacy.js و reset-hash.js)، فلا تحط واحد جديد.
 [[headers]]
   for = "/*"
   [headers.values]
@@ -21,7 +22,7 @@
     X-Frame-Options = "DENY"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
-    Content-Security-Policy = "frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+    Content-Security-Policy = "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; script-src 'self' https://cdn.jsdelivr.net"
     Strict-Transport-Security = "max-age=31536000"
 
 # الـ service worker لازم ما ينحفظ بالكاش، وإلا التحديثات ما بتوصل للموبايلات

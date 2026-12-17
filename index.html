@@ -25,7 +25,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="ضيافتي">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="stylesheet" href="styles.css?v=41">
+  <link rel="stylesheet" href="styles.css?v=42">
 </head>
 <body>
   <!-- الصفحة الافتتاحية (اختار عبد الرحمن الشكل 5 «من المحل لبيتك»، 6/12/2026):
@@ -45,29 +45,7 @@
     <img class="sp-logo" src="img/logo-splash.png" alt="" width="480" height="577">
     <p class="sp-line"><span>من المحل لبيتك</span> <span>اختار ضيافتك</span> <span>بكل حُب</span></p>
   </div>
-  <script>
-    (function () {
-      var s = document.getElementById('splash');
-      var q = new URLSearchParams(location.search);
-      var seen = false;
-      try { seen = !!sessionStorage.getItem('diyafati_splash'); } catch (e) {}
-      if (!q.has('splash') && (seen || q.has('order'))) { s.remove(); return; }
-      try { sessionStorage.setItem('diyafati_splash', '1'); } catch (e) {}
-      s.hidden = false;
-      document.documentElement.classList.add('splash-on');
-      var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var closed = false;
-      function close() {
-        if (closed) return;
-        closed = true;
-        s.classList.add('sp-out');
-        document.documentElement.classList.remove('splash-on');
-        setTimeout(function () { s.remove(); }, 700);
-      }
-      setTimeout(close, reduce ? 1300 : 3900);
-      s.addEventListener('click', close);
-    })();
-  </script>
+  <script src="splash.js?v=42"></script>
   <div class="app store">
     <div class="shelf">
       <header class="topbar">
@@ -158,9 +136,9 @@
     <span id="cartBarTotal"></span>
   </button>
 
-  <script src="config.js?v=41"></script>
-  <script src="api.js?v=41"></script>
-  <script src="data.js?v=41"></script>
-  <script src="app.js?v=41"></script>
+  <script src="config.js?v=42"></script>
+  <script src="api.js?v=42"></script>
+  <script src="data.js?v=42"></script>
+  <script src="app.js?v=42"></script>
 </body>
 </html>

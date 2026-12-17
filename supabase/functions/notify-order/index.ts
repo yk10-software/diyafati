@@ -362,6 +362,6 @@ Deno.serve(async req => {
     return reply(result);
   } catch (err) {
     console.error(err);
-    return reply({ error: String(err.message || err) }, 500);
+    return reply({ error: 'send_failed' }, 500);
   }
 });

@@ -43,7 +43,7 @@ function smallImage(url) {
 // <img> بالنسخة الصغيرة، وإذا ما لقاها بياخد الكبيرة
 function smallImg(url, attrs = '') {
   const small = smallImage(url);
-  const back = small !== url ? ` data-full="${escapeHTML(url)}" onerror="this.onerror=null;this.src=this.dataset.full"` : '';
+  const back = small !== url ? ` data-full="${escapeHTML(url)}"` : '';
   return `<img src="${escapeHTML(small)}"${back} ${attrs}>`;
 }
 
@@ -68,3 +68,13 @@ function effectivePrice(p) {
   const saleOn = p.sale_price != null && (!p.sale_until || new Date(p.sale_until) > new Date());
   return saleOn ? p.sale_price : p.price;
 }
+
+// الصورة الصغيرة ما انحمّلت (صور قديمة بلا نسخة -sm): منرجع للكبيرة، مرة وحدة بس.
+// بدل onerror جوا الـHTML، لأن الـCSP ما بيسمح بسكربت inline.
+document.addEventListener('error', e => {
+  const img = e.target;
+  if (!img || img.tagName !== 'IMG' || !img.dataset || !img.dataset.full) return;
+  const full = img.dataset.full;
+  delete img.dataset.full;
+  img.src = full;
+}, true);

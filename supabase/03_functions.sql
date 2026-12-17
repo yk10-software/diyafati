@@ -158,7 +158,11 @@ begin
     raise exception 'shop_closed';
   end if;
 
-  -- حماية بسيطة من الإزعاج
+  -- حماية من الإزعاج: 5 طلبات كل 10 دقايق من نفس الجهاز (27_order_rate_limit.sql).
+  -- حد الرقم والحد العام تحت بيضلوا، بس هدول وحدهم بيتخطّاهم أي حدا برقم تاني.
+  if public.rate_limited('order', 5, interval '10 minutes') then
+    raise exception 'too_many_orders';
+  end if;
   if (select count(*) from public.orders where created_at > now() - interval '1 minute') >= 30 then
     raise exception 'busy';
   end if;

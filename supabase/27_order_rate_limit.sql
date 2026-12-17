@@ -1,5 +1,5 @@
 -- =========================================================
--- ضيافتي — 27: حد للطلبات لكل جهاز + بصمة IP أصعب بالتزوير
+-- ضيافتي — 27: حد للطلبات لكل جهاز + بصمة IP أصعب بالتزوير + hero_videos للقراءة بس
 -- (من فحص الأمان 17/12/2026)
 --
 -- المشكلة 1: place_order كان فيه حد لكل رقم هاتف (الزبون بيغيّره) وحد عام
@@ -50,6 +50,15 @@ end $$;
 
 revoke execute on function public.rate_limited(text, int, interval) from public, anon, authenticated;
 
+-- ---------- hero_videos: الزائر للقراءة بس ----------
+-- Supabase بيعطي الجداول الجديدة كل الصلاحيات لـ anon تلقائياً، وملف 19 كان بس
+-- بيضيف select من غير ما يسحب الباقي (ظهر بالفحص عالحيّة). الـRLS كان بيمنع الكتابة،
+-- بس TRUNCATE ما بيمرّ على الـRLS، فلازم تنسحب الصلاحية نفسها.
+revoke all on public.hero_videos from anon;
+grant select on public.hero_videos to anon;
+
 -- ---------- فحص ----------
--- لازم يطلع: anon_can_call = false
-select has_function_privilege('anon', 'public.rate_limited(text, int, interval)', 'execute') as anon_can_call;
+-- لازم يطلع: anon_can_call = false، و hero_anon_privs = SELECT بس
+select has_function_privilege('anon', 'public.rate_limited(text, int, interval)', 'execute') as anon_can_call,
+       (select string_agg(privilege_type, ',') from information_schema.role_table_grants
+         where table_schema = 'public' and table_name = 'hero_videos' and grantee = 'anon') as hero_anon_privs;

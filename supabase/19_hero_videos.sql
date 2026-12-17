@@ -18,6 +18,7 @@ create table if not exists public.hero_videos (
 
 -- ---------- الصلاحيات ----------
 alter table public.hero_videos enable row level security;
+revoke all on public.hero_videos from anon;   -- Supabase بيعطي anon كل شي افتراضياً
 grant select on public.hero_videos to anon;
 grant select, insert, update, delete on public.hero_videos to authenticated;
 

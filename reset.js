@@ -36,6 +36,11 @@
 
     const btn = form.querySelector('button[type="submit"]');
     btn.disabled = true;
+    // إذا التحقق بخطوتين مفعّل، تغيير كلمة السر بدّه الرمز كمان
+    if (await mfaNeeded()) {
+      const bad = await mfaVerify(window.prompt('اكتب رمز التحقق من تطبيق المصادقة (6 أرقام)') || '');
+      if (bad) { btn.disabled = false; $('#resetMsg').textContent = authErrorAr(bad); return; }
+    }
     const { error } = await sb.auth.updateUser({ password });
     btn.disabled = false;
     if (error) { $('#resetMsg').textContent = authErrorAr(error); return; }

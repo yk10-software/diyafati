@@ -22,7 +22,7 @@
     X-Frame-Options = "DENY"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
-    Content-Security-Policy = "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; script-src 'self' https://cdn.jsdelivr.net"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://quznimzbgfcrntyrpfim.supabase.co; media-src 'self' blob: https://quznimzbgfcrntyrpfim.supabase.co; font-src 'self'; connect-src 'self' https://quznimzbgfcrntyrpfim.supabase.co wss://quznimzbgfcrntyrpfim.supabase.co; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
     Strict-Transport-Security = "max-age=31536000"
 
 # الـ service worker لازم ما ينحفظ بالكاش، وإلا التحديثات ما بتوصل للموبايلات

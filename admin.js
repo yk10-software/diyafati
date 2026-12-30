@@ -66,7 +66,16 @@ const A = (() => {
 
   /* ---------- تحميل كل البيانات ---------- */
   // آخر 300 طلب مع أصنافها. شاشة الرئيسية كمان بتحسب منهن أرقامها
-  const loadOrders = () => db(sb.from('orders').select('*, order_items(*)').order('created_at', { ascending: false }).limit(300));
+  // ومعهن كل الطلبات اللي لسا ما خلصت، لحتى ما تختفي إذا انبعتت طلبات وهمية كتير
+  const loadOrders = async () => {
+    const query = () => sb.from('orders').select('*, order_items(*)').order('created_at', { ascending: false });
+    const [recent, open] = await Promise.all([
+      db(query().limit(300)),
+      db(query().in('status', ['new', 'preparing', 'on_way']).limit(1000)),
+    ]);
+    const all = new Map([...recent, ...open].map(o => [o.id, o]));
+    return [...all.values()].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  };
 
   // بس التواريخ، لرقم «جديد» بالرئيسية. التقييمات نفسها بتنحمّل بشاشتها
   const loadReviewStamps = () => db(sb.from('reviews').select('created_at').order('created_at', { ascending: false }).limit(200));
@@ -428,6 +437,73 @@ const A = (() => {
     return data === true;
   }
 
+  // نافذة الرمز لحالها (مو openSheet، لحتى ما تسكّر النافذة المفتوحة تحتها)
+  function askCode() {
+    return new Promise(resolve => {
+      const ov = document.createElement('div');
+      ov.className = 'overlay';
+      ov.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>
+        <div class="sheet-head"><h2>رمز التحقق</h2><button class="close" type="button" aria-label="إغلاق">×</button></div>
+        <form novalidate>
+          <label class="field"><span>الرمز من تطبيق المصادقة (6 أرقام)</span>
+            <input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr"></label>
+          <p class="form-msg" role="alert"></p>
+          <button class="btn" type="submit">تأكيد</button>
+        </form></div>`;
+      const done = ok => { ov.remove(); resolve(ok); };
+      ov.querySelector('.close').addEventListener('click', () => done(false));
+      ov.querySelector('form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const form = e.target;
+        busy(form, true);
+        const error = await mfaVerify(form.elements.code.value);
+        busy(form, false);
+        if (error) form.querySelector('.form-msg').textContent = authErrorAr(error);
+        else done(true);
+      });
+      document.body.appendChild(ov);
+      ov.querySelector('input').focus();
+    });
+  }
+  const passMfa = async () => !(await mfaNeeded()) || askCode();
+
+  // تفعيل وإيقاف التحقق بخطوتين (من «حسابي»)
+  async function renderMfa(box) {
+    const say = text => { box.querySelector('.form-msg').textContent = text; };
+    const { data, error } = await sb.auth.mfa.listFactors();
+    if (error) { box.textContent = authErrorAr(error); return; }
+    if (data.totp.length) {
+      box.innerHTML = '<p class="muted-line">مفعّل ✓ الدخول بدّه كلمة السر ورمز من الموبايل.</p><p class="form-msg" role="alert"></p><button class="btn ghost" type="button">إيقاف التحقق بخطوتين</button>';
+      confirmTwice(box.querySelector('button'), 'اضغط مرة تانية للإيقاف', async () => {
+        const res = await sb.auth.mfa.unenroll({ factorId: data.totp[0].id });
+        if (res.error) say(authErrorAr(res.error)); else renderMfa(box);
+      });
+      return;
+    }
+    box.innerHTML = '<p class="muted-line">حماية زيادة: حتى لو انعرفت كلمة السر، ما حدا بيفوت بلا رمز من موبايلك.</p><p class="form-msg" role="alert"></p><button class="btn ghost" type="button">فعّل التحقق بخطوتين</button>';
+    box.querySelector('button').addEventListener('click', async e => {
+      e.target.disabled = true;
+      // محاولة سابقة ما تكمّلت: منشيلها
+      for (const f of data.all.filter(f => f.status !== 'verified')) await sb.auth.mfa.unenroll({ factorId: f.id });
+      const res = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'diyafati' });
+      if (res.error) { e.target.disabled = false; say(authErrorAr(res.error)); return; }
+      const { id, totp } = res.data;
+      box.innerHTML = `
+        <p class="muted-line">1) افتح Google Authenticator أو «كلمات السر» بالآيفون، وامسح الصورة أو انسخ المفتاح.</p>
+        <p class="center"><img src="${escapeHTML(totp.qr_code)}" alt="رمز QR" width="180" height="180"></p>
+        <p class="center"><bdi dir="ltr" style="word-break:break-all">${escapeHTML(totp.secret)}</bdi></p>
+        <label class="field"><span>2) اكتب الرمز اللي طلع (6 أرقام)</span>
+          <input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr"></label>
+        <p class="form-msg" role="alert"></p>
+        <button class="btn" type="button">تأكيد وتفعيل</button>`;
+      box.querySelector('button').addEventListener('click', async () => {
+        const check = await sb.auth.mfa.challengeAndVerify({ factorId: id, code: box.querySelector('input').value.trim() });
+        if (check.error) say(authErrorAr(check.error));
+        else { toast('تفعّل التحقق بخطوتين'); renderMfa(box); }
+      });
+    });
+  }
+
   const loginForm = $('#loginForm');
   const forgotForm = $('#forgotForm');
   clearOnInput(loginForm, $('#loginMsg'));
@@ -443,6 +519,7 @@ const A = (() => {
         password: loginForm.password.value,
       });
       if (error) { $('#loginMsg').textContent = authErrorAr(error); return; }
+      if (!(await passMfa())) { await sb.auth.signOut(); return; }
       if (!(await isAdmin())) {
         await sb.auth.signOut();
         $('#loginMsg').textContent = 'هالحساب ما إله صلاحية على لوحة التحكم.';
@@ -506,12 +583,15 @@ const A = (() => {
         <p class="form-msg" id="pwMsg" role="alert"></p>
         <button class="btn" type="submit">حفظ كلمة السر</button>
       </form>
+      <h3 class="sheet-sub" style="margin-top:24px">التحقق بخطوتين</h3>
+      <div id="mfaBox">لحظة...</div>
       <button class="btn danger" type="button" id="logoutBtn" style="margin-top:24px">تسجيل خروج</button>
     `);
 
     const form = $('#pwForm', sheet);
     const msg = $('#pwMsg', sheet);
     clearOnInput(form, msg);
+    renderMfa($('#mfaBox', sheet));
 
     form.addEventListener('submit', async e => {
       e.preventDefault();
@@ -532,6 +612,8 @@ const A = (() => {
             ? 'كلمة السر الحالية غلط.' : authErrorAr(check.error);
           return;
         }
+        // الدخول من جديد فوق رجّع الجلسة بلا رمز، فمنطلبه إذا التحقق بخطوتين مفعّل
+        if (!(await passMfa())) { await sb.auth.signOut(); showGate(); return; }
         const { error } = await sb.auth.updateUser({ password: next });
         if (error) { msg.textContent = authErrorAr(error); return; }
         closeSheet();
@@ -561,7 +643,7 @@ const A = (() => {
     });
     try {
       const { data: { session } } = await sb.auth.getSession();
-      if (session && await isAdmin()) showPanel(session.user);
+      if (session && await passMfa() && await isAdmin()) showPanel(session.user);
       else {
         if (session) await sb.auth.signOut();
         showGate();

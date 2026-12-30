@@ -82,6 +82,10 @@
         email: form.elements.email.value.trim(), password: form.elements.password.value,
       });
       if (error) { msg.textContent = authErrorAr(error); return; }
+      if (await mfaNeeded()) {
+        const bad = await mfaVerify(window.prompt('رمز التحقق (6 أرقام)') || '');
+        if (bad) { await sb.auth.signOut(); msg.textContent = authErrorAr(bad); return; }
+      }
       if (!(await isAdmin())) {
         await sb.auth.signOut();
         msg.textContent = 'هالحساب ما إله صلاحية.';

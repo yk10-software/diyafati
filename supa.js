@@ -34,6 +34,21 @@ const sb = (() => {
   }
 })();
 
+/* ---------- التحقق بخطوتين (رمز من تطبيق المصادقة) ---------- */
+// true إذا الحساب مفعّله ولسا ما انكتب الرمز بهالجلسة
+async function mfaNeeded() {
+  const { data, error } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (error) throw error;
+  return data.nextLevel === 'aal2' && data.currentLevel !== 'aal2';
+}
+// بترجع الخطأ، أو null إذا الرمز صح
+async function mfaVerify(code) {
+  const { data, error } = await sb.auth.mfa.listFactors();
+  if (error) return error;
+  const res = await sb.auth.mfa.challengeAndVerify({ factorId: data.totp[0].id, code: code.trim() });
+  return res.error;
+}
+
 /* ترجمة أخطاء تسجيل الدخول للعربي */
 function authErrorAr(err) {
   if (!err) return '';
@@ -48,6 +63,7 @@ function authErrorAr(err) {
     weak_password: 'كلمة السر ضعيفة. خليها 8 أحرف وأكتر، وفيها أرقام وأحرف.',
     reauthentication_needed: 'لازم تسجّل خروج وتفوت من جديد قبل ما تغيّر كلمة السر.',
     session_expired: 'خلصت الجلسة. سجّل دخول من جديد.',
+    mfa_verification_failed: 'الرمز غلط أو خلص وقته.',
   };
   if (map[code]) return map[code];
   if (err.status === 429) return map.over_request_rate_limit;

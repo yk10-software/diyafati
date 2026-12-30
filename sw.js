@@ -1,10 +1,10 @@
 /* ضيافتي — بيخلّي التطبيق يفتح بسرعة وحتى لو النت ضعيف.
    كل ما تعدّل ملفات وترفعها، كبّر رقم النسخة هون، وكمان رقم ?v= بـ index.html و admin.html وبالقائمة تحت. */
-const CACHE = 'diyafati-v44';
+const CACHE = 'diyafati-v45';
 const SHELL = [
-  './', 'index.html', 'admin.html', 'styles.css?v=42', 'data.js?v=42', 'app.js?v=42', 'admin.js?v=42',
-  'reset.html', 'privacy.html', 'config.js?v=42', 'api.js?v=42', 'supa.js?v=42', 'reset.js?v=42',
-  'admin-home.js?v=42', 'admin-orders.js?v=42', 'admin-coupons.js?v=42', 'admin-products.js?v=42', 'admin-categories.js?v=42', 'admin-hero.js?v=42', 'admin-stories.js?v=42', 'admin-reviews.js?v=42', 'admin-broadcast.js?v=42', 'admin-help.js?v=42', 'admin-settings.js?v=42', 'admin-push.js?v=42', 'splash.js?v=42', 'admin-nav.js?v=42', 'privacy.js?v=42', 'reset-hash.js?v=42',
+  './', 'index.html', 'admin.html', 'styles.css?v=43', 'data.js?v=43', 'app.js?v=43', 'admin.js?v=43',
+  'reset.html', 'privacy.html', 'config.js?v=43', 'api.js?v=43', 'supa.js?v=43', 'reset.js?v=43',
+  'admin-home.js?v=43', 'admin-orders.js?v=43', 'admin-coupons.js?v=43', 'admin-products.js?v=43', 'admin-categories.js?v=43', 'admin-hero.js?v=43', 'admin-stories.js?v=43', 'admin-reviews.js?v=43', 'admin-broadcast.js?v=43', 'admin-help.js?v=43', 'admin-settings.js?v=43', 'admin-push.js?v=43', 'splash.js?v=43', 'admin-nav.js?v=43', 'privacy.js?v=43', 'reset-hash.js?v=43',
   'manifest.webmanifest', 'admin.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-64.png',
   'img/logo-mark.png', 'img/logo-splash.png', 'img/logo-word.png', 'img/logo-full.png',
@@ -36,8 +36,12 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req, { cache: 'no-cache' })
-        .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; })
-        .catch(() => caches.match(req).then(r => r || caches.match('index.html')))
+        .then(res => {
+          // بلا ?order=التوكن: رابط الإشعار ما لازم ينحفظ بالكاش
+          const key = new URL(req.url); key.search = '';
+          const copy = res.clone(); caches.open(CACHE).then(c => c.put(key.href, copy)); return res;
+        })
+        .catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('index.html')))
     );
     return;
   }

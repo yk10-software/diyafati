@@ -127,6 +127,9 @@ declare
   v_ref    uuid := nullif(p_order->>'client_ref', '')::uuid;
   v_old    public.orders;
 begin
+  -- طلب واحد بالمرة: بدونه الطلبات المتوازية بتعدّ قبل ما ينسجّل غيرها وبتتخطّى الحدود
+  perform pg_advisory_xact_lock(hashtext('place_order'));
+
   -- نفس الطلب وصل مرتين (النت ضعيف والزبون رجع كبس): منرجّع الطلب نفسه
   if v_ref is not null then
     select * into v_old from public.orders where client_ref = v_ref;
@@ -167,7 +170,9 @@ begin
     raise exception 'busy';
   end if;
   if (select count(*) from public.orders
-      where phone = v_phone and created_at > now() - interval '1 hour') >= 5 then
+      -- آخر 9 أرقام بس، لحتى فراغ أو شرطة أو 963 ما يتخطّوا الحد
+      where right(regexp_replace(phone, '\D', '', 'g'), 9) = right(regexp_replace(v_phone, '\D', '', 'g'), 9)
+        and created_at > now() - interval '1 hour') >= 5 then
     raise exception 'too_many_orders';
   end if;
 
@@ -375,8 +380,11 @@ begin
   v_total := v_subtotal - v_discount + coalesce(v_fee, 0);
 
   -- رقم الطلب للعرض (D + 5 أرقام) والتوكن السري (64 حرف عشوائي)
-  loop
-    v_code := 'D' || lpad(floor(random() * 100000)::int::text, 5, '0');
+  -- 5 أرقام، وإذا ضلّت تتكرر (امتلت) منطوّل لـ 7 بدل ما تعلق الحلقة
+  for n in 1..100 loop
+    v_code := 'D' || case when n <= 20
+      then lpad(floor(random() * 100000)::int::text, 5, '0')
+      else lpad(floor(random() * 10000000)::int::text, 7, '0') end;
     exit when not exists (select 1 from public.orders o where o.code = v_code);
   end loop;
   v_token := replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');

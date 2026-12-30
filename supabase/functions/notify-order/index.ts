@@ -359,7 +359,8 @@ Deno.serve(async req => {
 
     // accepted معناها خدمة الإشعارات استلمت، مو إنو الموبايل عرضه
     console.log(JSON.stringify(result));
-    return reply(result);
+    // التفاصيل (عدد المشتركين والأخطاء) بس لزر التجربة اللي من الأدمن، والباقي بالسجل
+    return reply(!orderId ? result : { ok: true });
   } catch (err) {
     console.error(err);
     return reply({ error: 'send_failed' }, 500);

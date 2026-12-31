@@ -34,17 +34,24 @@ function qtyStep(unit, minKilo) {
   return Number(minKilo) < 0.5 ? 0.25 : 0.5;
 }
 
-// صورة الصنف الصغيرة (480px): نفس الاسم وآخرها -sm، بس لصور الأصناف بالتخزين.
-// الصور القديمة ما إلها نسخة صغيرة، فالـ <img> بيرجع للكبيرة لحاله (smallImg تحت).
-function smallImage(url) {
-  return /\/storage\/v1\/object\/public\/images\/products\//.test(url || '')
-    ? url.replace(/(\.[a-z0-9]+)(\?.*)?$/i, '-sm$1$2') : url;
+// الصور اللي بالتخزين إلها نسخة WebP أخف بنفس الاسم (وللأصناف كمان نسخة 480px آخرها -sm).
+// الأصلية بتضل متل ما هي (بوت الواتس بيبعتها)، وإذا النسخة مو موجودة الـ <img> بيرجع للي بعدها.
+function webImage(url, suffix = '') {
+  return /\/storage\/v1\/object\/public\/images\//.test(url || '')
+    ? url.replace(/\.(jpe?g|png|webp)(\?.*)?$/i, `${suffix}.webp$2`) : url;
 }
-// <img> بالنسخة الصغيرة، وإذا ما لقاها بياخد الكبيرة
+// <img> بالنسخة الكبيرة الخفيفة
+function fullImg(url, attrs = '') {
+  const web = webImage(url);
+  const back = web !== url ? ` data-full="${escapeHTML(url)}"` : '';
+  return `<img src="${escapeHTML(web)}"${back} ${attrs}>`;
+}
+// <img> بالنسخة الصغيرة (لصور الأصناف). الأصناف الجديدة من اللوحة إلها -sm.jpg بس
 function smallImg(url, attrs = '') {
-  const small = smallImage(url);
-  const back = small !== url ? ` data-full="${escapeHTML(url)}"` : '';
-  return `<img src="${escapeHTML(small)}"${back} ${attrs}>`;
+  if (!/\/storage\/v1\/object\/public\/images\/products\//.test(url || '')) return fullImg(url, attrs);
+  const small = webImage(url, '-sm');
+  const mid = url.replace(/(\.[a-z0-9]+)(\?.*)?$/i, '-sm$1$2');
+  return `<img src="${escapeHTML(small)}" data-mid="${escapeHTML(mid)}" data-full="${escapeHTML(url)}" ${attrs}>`;
 }
 
 function escapeHTML(s) {
@@ -69,12 +76,13 @@ function effectivePrice(p) {
   return saleOn ? p.sale_price : p.price;
 }
 
-// الصورة الصغيرة ما انحمّلت (صور قديمة بلا نسخة -sm): منرجع للكبيرة، مرة وحدة بس.
+// النسخة الخفيفة ما انحمّلت: منجرّب -sm.jpg إذا في، وبعدها الأصلية. كل وحدة مرة بس.
 // بدل onerror جوا الـHTML، لأن الـCSP ما بيسمح بسكربت inline.
 document.addEventListener('error', e => {
   const img = e.target;
   if (!img || img.tagName !== 'IMG' || !img.dataset || !img.dataset.full) return;
-  const full = img.dataset.full;
-  delete img.dataset.full;
-  img.src = full;
+  const key = img.dataset.mid ? 'mid' : 'full';
+  const next = img.dataset[key];
+  delete img.dataset[key];
+  img.src = next;
 }, true);

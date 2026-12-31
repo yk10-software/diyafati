@@ -12,6 +12,7 @@
   const SEEN_KEY = 'diyafati_seen_stories';
   const INSTALL_KEY = 'diyafati_install_dismissed';
   const ORDERS_KEY = 'diyafati_orders';      // توكنات «طلباتي»
+  const FAVS_KEY = 'diyafati_favs';          // الأصناف اللي حط الزبون عليها قلب (بموبايله بس)
 
   const ls = {
     get(k, fallback) {
@@ -27,6 +28,7 @@
     bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
     instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1" fill="currentColor" stroke="none"/></svg>',
     facebook: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5H16l.5-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3Z"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20Z"/></svg>',
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
     whats: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>',
     cash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>',
@@ -53,6 +55,7 @@
   let zones = [];                            // مناطق التوصيل
   let accounts = [];                         // حسابات شام كاش والبنوك
   let cart = ls.get(CART_KEY, []);           // [{ id, qty, note, fill? }]  fill: [{ id, qty }] = جوا البوكس
+  let favs = ls.get(FAVS_KEY, []);           // [id]
   let activeCat = 'all';
   let query = '';
 
@@ -331,6 +334,10 @@
       const q = normalizeAr(query);
       list = list.filter(p => normalizeAr(p.name + ' ' + (p.description || '')).includes(q));
     }
+    // المفضلة (قلب الزبون) أول، بعدها «المميز» (نجمة المحل)، واللي خلص أو «قريباً» آخر شي.
+    // الترتيب ثابت: جوا كل مجموعة بيضل ترتيب الأقسام متل ما هو
+    const rank = p => !canOrder(p) ? 3 : favs.includes(p.id) ? 0 : p.featured ? 1 : 2;
+    list = [...list].sort((a, b) => rank(a) - rank(b));
     const grid = $('#grid');
     if (!list.length) {
       const cat = findCat(activeCat);
@@ -347,6 +354,7 @@
       <article class="card${ok ? '' : ' off'}" data-open="${p.id}">
         <div class="photo">
           ${photo(p.images[0], p.images[0] ? '' : p.name, true)}
+          <button class="fav" data-fav="${p.id}" aria-pressed="${favs.includes(p.id)}" aria-label="مفضلة: ${escapeHTML(p.name)}">${ICON.heart}</button>
           ${ok ? `<button class="add" data-add="${p.id}" aria-label="أضف ${escapeHTML(p.name)} للسلة">${ICON.plus}</button>` : ''}
         </div>
         <h3><button class="name-btn" data-open="${p.id}">${escapeHTML(p.name)}</button></h3>
@@ -2151,6 +2159,17 @@
     });
     $('#search').addEventListener('input', e => { query = e.target.value; renderGrid(); updateDrift(); });
     $('#grid').addEventListener('click', e => {
+      // القلب ما بيعيد ترتيب القائمة دغري، لحتى ما يقفز الصنف من تحت إصبع الزبون
+      const fav = e.target.closest('[data-fav]');
+      if (fav) {
+        const id = Number(fav.dataset.fav);
+        const on = !favs.includes(id);
+        favs = on ? [...favs, id] : favs.filter(x => x !== id);
+        ls.set(FAVS_KEY, favs);
+        fav.setAttribute('aria-pressed', on);
+        toast(on ? 'انضاف للمفضلة، وبيطلع أول القائمة' : 'انشال من المفضلة');
+        return;
+      }
       const add = e.target.closest('[data-add]');
       if (add) {
         const p = findProduct(add.dataset.add);

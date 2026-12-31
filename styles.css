@@ -229,6 +229,16 @@ button { cursor: pointer; }
   box-shadow: 0 2px 6px rgba(58, 38, 20, .18);
 }
 .add svg { width: 20px; height: 20px; }
+.fav {
+  position: absolute; right: 8px; bottom: 8px;
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 0; background: rgba(255, 255, 255, .9); color: var(--cocoa);
+  display: grid; place-items: center; cursor: pointer;
+  box-shadow: 0 2px 6px rgba(58, 38, 20, .18);
+}
+.fav svg { width: 20px; height: 20px; fill: none; }
+.fav[aria-pressed="true"] { color: #C4314B; }
+.fav[aria-pressed="true"] svg { fill: currentColor; }
 /* الصنف اللي ما إله صورة، و«خلص»، والسعر القديم */
 .card .photo .ph { width: 100%; height: 100%; border-radius: 0; }
 .card .photo .ph img { width: 34%; height: auto; object-fit: contain; }

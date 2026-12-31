@@ -130,7 +130,7 @@ create unique index if not exists coupons_code_uidx on public.coupons (upper(cod
 -- ---------- الطلبات ----------
 create table if not exists public.orders (
   id               uuid primary key default gen_random_uuid(),
-  code             text not null unique,        -- رقم الطلب للعرض: D35672
+  code             text not null unique,        -- رقم الطلب للعرض: A1، A2... (القديمة D35672)
   token            text not null unique,        -- سر طويل، الزبون بيتابع طلبه فيه
   client_ref       uuid unique,                 -- لحتى ما يتكرر الطلب إذا انبعت مرتين
   status           text not null default 'new'

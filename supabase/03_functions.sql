@@ -80,6 +80,10 @@ create trigger orders_status_stamp before update on public.orders
 -- وإذا البوكس إله أجرة تعبئة (ملف 26)، بتنضاف سطر جوا البوكس بلا product_id.
 -- الأسعار اللي بيبعتها الزبون (إذا بعت) ما منستعملها أبداً.
 -- =========================================================
+-- عدّاد رقم الطلب. if not exists: إعادة تشغيل الملف ما بترجّعه لـ 1
+create sequence if not exists public.orders_code_seq;
+revoke all on sequence public.orders_code_seq from anon, authenticated;
+
 create or replace function public.place_order(p_order jsonb)
 returns jsonb
 language plpgsql
@@ -379,12 +383,11 @@ begin
 
   v_total := v_subtotal - v_discount + coalesce(v_fee, 0);
 
-  -- رقم الطلب للعرض (D + 5 أرقام) والتوكن السري (64 حرف عشوائي)
-  -- 5 أرقام، وإذا ضلّت تتكرر (امتلت) منطوّل لـ 7 بدل ما تعلق الحلقة
-  for n in 1..100 loop
-    v_code := 'D' || case when n <= 20
-      then lpad(floor(random() * 100000)::int::text, 5, '0')
-      else lpad(floor(random() * 10000000)::int::text, 7, '0') end;
+  -- رقم الطلب للعرض: A1..A999 وبعدها B1..B999 (بعد Z بتصير AA)، والتوكن السري (64 حرف عشوائي)
+  loop
+    select repeat(chr(65 + ((s - 1) / 999 % 26)::int), ((s - 1) / 999 / 26 + 1)::int) || ((s - 1) % 999 + 1)
+      into v_code
+      from (select nextval('public.orders_code_seq') as s) x;
     exit when not exists (select 1 from public.orders o where o.code = v_code);
   end loop;
   v_token := replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');

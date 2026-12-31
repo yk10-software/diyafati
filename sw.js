@@ -1,6 +1,6 @@
 /* ضيافتي — بيخلّي التطبيق يفتح بسرعة وحتى لو النت ضعيف.
    كل ما تعدّل ملفات وترفعها، كبّر رقم النسخة هون، وكمان رقم ?v= بـ index.html و admin.html وبالقائمة تحت. */
-const CACHE = 'diyafati-v47';
+const CACHE = 'diyafati-v49';
 const SHELL = [
   './', 'index.html', 'admin.html', 'styles.css?v=43', 'data.js?v=44', 'app.js?v=44', 'admin.js?v=44',
   'reset.html', 'privacy.html', 'config.js?v=43', 'api.js?v=43', 'supa.js?v=43', 'reset.js?v=43',

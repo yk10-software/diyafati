@@ -250,6 +250,8 @@ const A = (() => {
     const paths = urls.filter(u => u && u.includes(marker)).map(u => decodeURIComponent(u.split(marker)[1]));
     // صور الأصناف إلها نسخة صغيرة، منحذفها معها (إذا مو موجودة، الحذف ما بيعطي خطأ)
     paths.push(...paths.filter(p => p.startsWith('products/')).map(p => p.replace(/(\.[a-z0-9]+)$/i, '-sm$1')));
+    // ونسخ WebP الخفيفة إذا إلها
+    paths.push(...paths.map(p => p.replace(/\.(jpe?g|png)$/i, '.webp')).filter(p => !paths.includes(p)));
     if (!paths.length) return;
     try { await db(sb.storage.from(BUCKET).remove(paths)); }
     catch (err) { console.warn('ما قدرنا نحذف صور قديمة', err); }   // مو مشكلة كبيرة، بتضل بالسطل

@@ -170,7 +170,7 @@
   function photo(src, alt = '', small = false) {
     if (!src) return `<span class="ph"><img src="img/logo-mark.png" alt=""><small>${escapeHTML(alt)}</small></span>`;
     return small ? smallImg(src, `alt="${escapeHTML(alt)}" loading="lazy"`)
-      : `<img src="${escapeHTML(src)}" alt="${escapeHTML(alt)}" loading="lazy">`;
+      : fullImg(src, `alt="${escapeHTML(alt)}" loading="lazy"`);
   }
 
   // السعر، ومعه القديم مشطوب إذا في خصم
@@ -202,7 +202,7 @@
     const item = (c, dup) => `
       <button class="cat${dup ? ' dup' : ''}" data-cat="${c.id}" aria-pressed="${c.id === activeCat}"${dup ? ' aria-hidden="true" tabindex="-1"' : ''}>
         <span class="arch${c.image ? '' : ' plain'}">
-          <img src="${c.image ? escapeHTML(c.image) : 'img/logo-mark.png'}" alt="" loading="lazy">
+          ${c.image ? fullImg(c.image, 'alt="" loading="lazy"') : '<img src="img/logo-mark.png" alt="" loading="lazy">'}
           ${c.coming_soon ? '<small>قريباً</small>' : ''}
         </span>
         <span class="nm">${escapeHTML(c.name)}</span>
@@ -510,7 +510,7 @@
       <article class="feat-slide" role="group" aria-roledescription="شريحة" aria-label="${i + 1} من ${n}: ${escapeHTML(p.name)}" data-feat="${p.id}">
         <div class="feat-art">
           <span class="feat-ghost" aria-hidden="true"></span>
-          <span class="feat-img"><img src="${escapeHTML(p.images[0])}" alt="" ${i ? 'loading="lazy"' : ''} decoding="async"></span>
+          <span class="feat-img">${fullImg(p.images[0], `alt="" ${i ? 'loading="lazy"' : ''} decoding="async"`)}</span>
         </div>
         <div class="feat-txt">
           <span class="feat-chip">${off ? `خصم ${off}%` : 'مميز'}</span>

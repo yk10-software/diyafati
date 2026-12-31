@@ -48,11 +48,11 @@
 ## إعدادات تسجيل الدخول (Authentication ← URL Configuration)
 | | هلق (Live Server) | بعد الدومين |
 |---|---|---|
-| **Site URL** | `http://127.0.0.1:5500` | `https://الدومين` |
-| **Redirect URLs** | `http://127.0.0.1:5500/**` و `http://localhost:5500/**` و `https://dev--diyafati-dev.netlify.app/**` | `https://الدومين/**` (وشيل روابط localhost و dev قبل التسليم) |
+| **Site URL** | `http://127.0.0.1:5500` | `https://diyafati.sy` (✅ انضبط) |
+| **Redirect URLs** | `http://127.0.0.1:5500/**` و `http://localhost:5500/**` و `https://dev--diyafati-dev.netlify.app/**` | `https://diyafati.sy/**` (✅ انضاف. لسا: شيل روابط localhost و dev قبل التسليم) |
 
 - رابط «نسيت كلمة السر» بيرجع على `reset.html` بنفس المكان اللي انطلب منه، ولازم يكون مسموح بـ Redirect URLs، وإلا Supabase بيبعت على الـ Site URL.
-- **إيميلات Supabase المجانية** بتوصل بس لإيميلات أعضاء الفريق بالمشروع (ولعدد قليل بالساعة). لهيك قبل التسليم لازم نضبط **SMTP خاص** (Authentication ← Emails ← SMTP Settings)، متل Resend أو Gmail بـ App Password. بدونه إيميل «نسيت كلمة السر» ما رح يوصل لصاحب المحل.
+- **إيميلات Supabase المجانية** بتوصل بس لإيميلات أعضاء الفريق بالمشروع (ولعدد قليل بالساعة). ✅ لهيك ضبطنا **SMTP خاص** بـ Gmail تبع المحل (Authentication ← Emails ← SMTP Settings). بدونه إيميل «نسيت كلمة السر» ما رح يوصل لصاحب المحل.
 
 ## الإشعارات (Edge Function: `notify-order`)
 الكود بـ `functions/notify-order/index.ts`، ملف واحد بلا مكتبات. المفتاح العام بـ `config.js`، والباقي أسرار.

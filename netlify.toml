@@ -1,14 +1,9 @@
-# إعدادات موقع التجربة diyafati-dev على Netlify
+# إعدادات الموقع الحقيقي diyafati.sy على Netlify (diyafati-st6m)
 # موقع ثابت بلا build: الملفات بتنرفع متل ما هي من جذر الريبو.
 [build]
   publish = "."
 
-# ⚠ حماية الرصيد: كل production deploy ناجح بـ 15 رصيد، والفاشل ببلاش.
-# فرع dev لازم يضل branch deploy (ببلاش). إذا بالغلط صار dev فرع production،
-# البناء بيفشل بدل ما ياكل رصيد مع كل رفعة.
-# وقت الإطلاق الحقيقي لازم ينشال هالقسم من الفرع اللي رح ينرفع.
-[context.production]
-  command = "echo 'production deploy ممنوع على dev، شوف CLAUDE.md' && exit 1"
+# هاد فرع live: الموقع الحقيقي. ما فيه قسم [context.production] عن قصد (الحماية على dev بس).
 
 # حماية عامة لكل الصفحات (من فحص ما قبل الإطلاق):
 # nosniff: المتصفح ما بيخمّن نوع الملف. frame-ancestors: ما حدا بيحط الموقع جوا موقع تاني.

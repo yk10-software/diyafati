@@ -84,6 +84,11 @@
           <div class="lbl"><b>لحد كم يوم لقدام</b><span>${A.countAr(s.schedule_max_days, 'يوم', 'يومين', 'أيام')}</span></div>
           <button class="link-btn" type="button" data-set="schedule_max_days">تغيير</button>
         </div>` : ''}
+        ${'wa_status_notify' in s ? `
+        <div class="srow">
+          <div class="lbl"><b>خبّر الزبون تلقائياً عالواتس</b><span>${s.wa_status_notify ? 'بتوصله رسالة لما تغيّر حالة طلبه' : 'مسكّر'}</span></div>
+          <label class="switch"><input type="checkbox" id="sWaStatus" ${s.wa_status_notify ? 'checked' : ''} aria-label="خبّر الزبون تلقائياً عالواتس"><span></span></label>
+        </div>` : ''}
       </div>
 
       <div class="sec"><h2>روابط التواصل</h2></div>
@@ -122,6 +127,9 @@
       e.target.checked ? 'الكاش رجع مفعّل' : 'الكاش موقّف', e.target));
     $('#sSched', el).addEventListener('change', e => saveSettings({ scheduled_enabled: e.target.checked },
       e.target.checked ? 'صار في طلبات بموعد' : 'الطلبات صارت بأقرب وقت بس', e.target, true));
+
+    $('#sWaStatus', el)?.addEventListener('change', e => saveSettings({ wa_status_notify: e.target.checked },
+      e.target.checked ? 'الزبون بيوصله واتس بكل تغيير' : 'رسائل الواتس التلقائية توقفت', e.target, true));
 
     // أجرة التوصيل: بتنحفظ لما تطلع من الخانة
     el.addEventListener('change', async e => {

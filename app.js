@@ -806,6 +806,7 @@
   function openProduct(id) {
     const p = findProduct(id);
     if (!p) return;
+    track('view', p.id);
     let qty = Math.max(1, minQty(p));
     const price = effectivePrice(p);
     const ok = canOrder(p);
@@ -1021,7 +1022,17 @@
     });
   }
 
+  // عدّاد الإحصائيات (ملف 30): كل صنف بينعد مرة بكل فتحة للتطبيق، وإذا فشل ما منهتم
+  const tracked = new Set();
+  function track(kind, id = 0) {
+    const key = kind + id;
+    if (tracked.has(key)) return;
+    tracked.add(key);
+    API.rpc('track', { p_kind: kind, p_product: id }).catch(() => {});
+  }
+
   function addToCart(id, qty, note = '', fill = null) {
+    track('cart', id);
     // كل بوكس معبّى سطر لحاله، ما بينجمع مع غيره
     if (fill && fill.length) {
       cart.push({ id, qty: 1, note, fill: fill.map(f => ({ id: f.id, qty: f.qty })) });
@@ -2265,6 +2276,9 @@
   if (!cached) $('#grid').innerHTML = '<div class="empty" style="grid-column:1/-1">لحظة، عم نجيب الأصناف...</div>';
   bind();
   refreshCatalog();
+  // الزائر بينعد مرة وحدة باليوم من نفس الموبايل
+  const today = new Date().toDateString();
+  if (ls.get('diyafati_seen', null) !== today) { ls.set('diyafati_seen', today); track('visit'); }
   maybeShowInstall();
   if (!new URLSearchParams(location.search).has('order')) maybeAskPush();
 

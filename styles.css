@@ -184,7 +184,7 @@ button { cursor: pointer; }
 @keyframes feat-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* الأقسام: أقواس كبيرة مليانة، والقصص فوقها أقواس صغيرة بإطار */
-.cats { display: flex; gap: 10px; overflow-x: auto; padding: 16px 16px 6px; scrollbar-width: none; }
+.cats { display: flex; gap: 10px; overflow-x: auto; padding: 16px 16px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .cats::-webkit-scrollbar { display: none; }
 .cats-track { display: flex; gap: 10px; width: max-content; }
 /* الحركة على كرت الشاشة: RTL، فالشريط بيمشي لليمين (translateX موجب) ومجموعة وحدة بتساوي --loop */

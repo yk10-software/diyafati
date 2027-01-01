@@ -209,15 +209,25 @@
       </button>`;
     const list = [all, ...categories];
     const el = $('#chips');
+    // وين كان الشريط قبل ما نعيد رسمه، لحتى ما يقفز لما الزبون يختار قسم
+    const before = el.firstElementChild ? driftShift(el.firstElementChild) : 0;
     // الأقسام جوا track لحتى نحرّكها بـ transform (كرت الشاشة بيحرّكها، مو الجافاسكربت)
     el.innerHTML = `<div class="cats-track">${list.map(c => item(c)).join('')}</div>`;
-    // الأقسام بتمشي لحالها (طلب عبد الرحمن). لحتى ما يخلص الشريط، منكرر الأقسام مرة تانية
+    // الأقسام بتمشي لحالها (طلب عبد الرحمن). لحتى ما يخلص الشريط، منكرر الأقسام مرتين كمان
     // (مخفية عن قارئ الشاشة). إذا الأقسام قليلة وبتساع بالشاشة، أو «تقليل الحركة» مفعّل، ما منحرّك
     const loop = !REDUCE_MOTION.matches && el.scrollWidth > el.clientWidth + 8;
-    if (loop) el.firstElementChild.insertAdjacentHTML('beforeend', list.map(c => item(c, true)).join(''));
+    // تلات نسخ: الزبون بيوقف عالوسطى، وبيضل قدامه مجال يسحب بالاتجاهين
+    if (loop) {
+      const copy = list.map(c => item(c, true)).join('');
+      el.firstElementChild.insertAdjacentHTML('beforeend', copy + copy);
+    }
     el.classList.toggle('looping', loop);
     drift.running = false;
+    drift.touching = false;
     drift.width = 0;
+    drift.boxWidth = el.clientWidth;
+    if (loop) placeDrift(before);
+    else el.scrollLeft = -before;
     updateDrift();
   }
 
@@ -225,16 +235,17 @@
      الشريط بيمشي شوي شوي لليمين بلا نهاية (30 بكسل بالثانية).
      الحركة بـ CSS animation على transform، يعني كرت الشاشة بيحرّكها وما في جافاسكربت بكل فريم
      (النسخة الأولى كانت بتغيّر scrollLeft 60 مرة بالثانية، وكانت تقيلة عالموبايلات).
-     بيوقف: إذا الزبون لمسه أو سحبه (وبيرجع بعد 4 ثواني)، أو اختار قسم، أو عم يبحث،
+     بيوقف: إذا الزبون لمسه أو سحبه (وبيرجع بعد 4 ثواني من آخر حركة)، أو اختار قسم، أو عم يبحث،
      أو الشريط مو بالشاشة، أو الصفحة بالخلفية، أو في نافذة مفتوحة.
-     لما الزبون يلمسه منحوّل مكان الحركة لـ scrollLeft، لحتى يسحب من نفس المكان اللي شافه. */
+     مهم: طول ما الإصبع عالشريط أو هو عم ينزلق، ممنوع نلمس scrollLeft، لأنه بيقطع السحبة.
+     لهيك اللمس بس بيجمّد الحركة بمكانها، والزبون بيسحب فوقها بتمرير المتصفح العادي. */
   const REDUCE_MOTION = matchMedia('(prefers-reduced-motion: reduce)');
   const DRIFT_SPEED = 30;   // بكسل بالثانية
-  const drift = { running: false, until: 0, seen: true, timer: 0, width: 0 };
+  const drift = { running: false, until: 0, seen: true, touching: false, timer: 0, idle: 0, width: 0, boxWidth: 0 };
 
   function driftCan() {
     const el = $('#chips');
-    return el.classList.contains('looping') && activeCat === 'all' && !query && drift.seen
+    return el.classList.contains('looping') && activeCat === 'all' && !query && drift.seen && !drift.touching
       && !document.hidden && !document.querySelector('.overlay') && performance.now() > drift.until;
   }
 
@@ -255,32 +266,45 @@
     return Math.abs(m.m41);
   }
 
-  function startDrift() {
+  // الإزاحة اللي شايفها الزبون = سحبه (RTL: scrollLeft بالسالب) + الحركة
+  function driftShift(track) {
+    return Math.abs($('#chips').scrollLeft) + (drift.running ? driftOffset(track) : 0);
+  }
+
+  // بيعرض نفس المنظر من النسخة الوسطى: scrollLeft على عرض مجموعة، والباقي على الحركة.
+  // النسخ متطابقة، فالزبون ما بيحس بشي
+  function placeDrift(shift) {
     const el = $('#chips');
     const track = el.firstElementChild;
     const w = driftWidth();
     if (!track || !w) return;
-    // منكمّل من وين ما وقّف الزبون: منرجّع scrollLeft لـ 0 ومنبلّش الحركة من نفس المسافة
-    const from = Math.abs(el.scrollLeft) % w;
-    const dur = w / DRIFT_SPEED;
-    el.scrollLeft = 0;
-    track.style.setProperty('--loop', `${w}px`);
-    track.style.animationDuration = `${dur}s`;
-    track.style.animationDelay = `${-(from / w) * dur}s`;
+    const x = (((shift - w) % w) + w) % w;
+    if (!drift.running) { el.scrollLeft = -(w + x); return; }
+    // منعيد تشغيل الحركة من المسافة x (تغيير التأخير لحاله ما بيكفي)
+    track.classList.remove('drifting');
+    void track.offsetWidth;
+    track.style.animationDelay = `${-x / DRIFT_SPEED}s`;
     track.classList.add('drifting');
-    track.classList.remove('held');
-    drift.running = true;
+    el.scrollLeft = -w;
   }
 
-  // بيوقف الحركة، وبيحط الشريط بنفس المكان كـ scrollLeft لحتى الزبون يقدر يسحبه
-  function stopDrift() {
+  // بعد ما يوقف السحب منرجع للنسخة الوسطى (بس إذا بعدنا عنها)
+  function recenterDrift() {
     const el = $('#chips');
-    const track = el.firstElementChild;
-    if (!track || !drift.running) return;
-    const x = driftOffset(track);
-    track.classList.remove('drifting', 'held');
-    drift.running = false;
-    el.scrollLeft = -x;   // RTL: scrollLeft بالسالب
+    const w = driftWidth();
+    if (w && Math.abs(Math.abs(el.scrollLeft) - w) >= 1) placeDrift(driftShift(el.firstElementChild));
+  }
+
+  function startDrift() {
+    const track = $('#chips').firstElementChild;
+    const w = driftWidth();
+    if (!track || !w) return;
+    const shift = driftShift(track);   // منكمّل من وين ما وقّف الزبون
+    drift.running = true;
+    track.classList.remove('held');
+    track.style.setProperty('--loop', `${w}px`);
+    track.style.animationDuration = `${w / DRIFT_SPEED}s`;
+    placeDrift(shift);
   }
 
   // منفحص الحالة عند الأحداث، ومرة كل ثانية بس (مو كل فريم)
@@ -290,35 +314,52 @@
     if (!el.classList.contains('looping')) return;
     const can = driftCan();
     const track = el.firstElementChild;
-    if (can && !drift.running) startDrift();
-    else if (!can && drift.running) {
-      // وقفة مؤقتة (الشريط مو بالشاشة أو في نافذة): منوقّف الحركة بمكانها
-      if (performance.now() > drift.until && activeCat === 'all' && !query) track.classList.add('held');
-      else stopDrift();
-    } else if (can && drift.running) track.classList.remove('held');
+    if (!can) {
+      if (drift.running) track.classList.add('held');   // منوقّف الحركة بمكانها
+    } else if (!drift.running) startDrift();
+    else if (track.classList.contains('held')) {
+      recenterDrift();
+      track.classList.remove('held');
+    }
     drift.timer = setTimeout(updateDrift, 1000);
   }
 
-  function pauseDrift() {
+  // الزبون عم يتعامل مع الشريط: منجمّد الحركة فوراً ومنأجّل رجوعها
+  function holdDrift() {
     drift.until = performance.now() + 4000;
-    stopDrift();
-    updateDrift();
+    if (drift.running) $('#chips').firstElementChild.classList.add('held');
+  }
+
+  // لما يوقف الانزلاق تماماً (بلا إصبع، وبلا scroll من 200 ملّي ثانية)
+  function settleDriftSoon() {
+    clearTimeout(drift.idle);
+    drift.idle = setTimeout(() => {
+      // اللي عم يتنقل بالكيبورد ما منحرّك الشريط من تحت القسم المحدد
+      if (!drift.touching && !$('#chips').querySelector(':focus-visible')) recenterDrift();
+    }, 200);
   }
 
   function bindDrift() {
     const el = $('#chips');
-    ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(ev => el.addEventListener(ev, pauseDrift, { passive: true }));
-    // لما يسحب الزبون لآخر النسخة، منرجّعه لنفس المكان بالنسخة الأولى بلا ما يحس
+    ['pointerdown', 'wheel', 'focusin'].forEach(ev => el.addEventListener(ev, holdDrift, { passive: true }));
+    // حالة الإصبع من أحداث touch: المتصفح بيلغي pointer أول ما يبلّش التمرير
+    el.addEventListener('touchstart', () => { drift.touching = true; holdDrift(); }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(ev => el.addEventListener(ev, e => {
+      drift.touching = e.touches.length > 0;
+      holdDrift();
+      settleDriftSoon();
+    }, { passive: true }));
     el.addEventListener('scroll', () => {
-      if (drift.running) return;
-      const w = driftWidth();
-      if (w && Math.abs(el.scrollLeft) >= w) el.scrollLeft = -(Math.abs(el.scrollLeft) - w);
+      if (drift.running && performance.now() > drift.until) return;   // scroll من الكود نفسه
+      holdDrift();
+      settleDriftSoon();
     }, { passive: true });
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([e]) => { drift.seen = e.isIntersecting; updateDrift(); }).observe(el);
     }
     document.addEventListener('visibilitychange', updateDrift);
-    addEventListener('resize', () => { stopDrift(); drift.width = 0; updateDrift(); });
+    // عالموبايل بيجي resize لما يختفي شريط العنوان، فمنعيد الرسم بس إذا تغيّر العرض
+    addEventListener('resize', () => { if (el.clientWidth !== drift.boxWidth) renderChips(); });
     REDUCE_MOTION.addEventListener?.('change', renderChips);
   }
 

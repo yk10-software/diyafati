@@ -182,6 +182,10 @@
             <b>التقييمات</b>
             <span><i>${fresh2}</i> ${fresh2 > 1 ? 'جداد' : 'جديد'}</span>
           </a>
+          <a class="stat h-link wide" href="#stats">
+            <b>الإحصائيات</b>
+            <span>الزوار والأصناف الأكتر مشاهدة</span>
+          </a>
           <a class="stat h-link wide" href="#broadcast">
             <b>رسالة للزباين</b>
             <span>إشعار عالموبايل للمشتركين</span>

@@ -34,6 +34,11 @@
           <div class="stat"><div class="v">${num(data.month)}</div><div class="l">آخر 30 يوم</div></div>
         </div>
         <p class="caption">كل موبايل بينعد مرة وحدة باليوم.</p>
+        <div class="stats">
+          <div class="stat"><div class="v">${num(data.installs || 0)}</div><div class="l">ثبّتوا التطبيق</div></div>
+          <div class="stat"><div class="v">${num(data.subscribers || 0)}</div><div class="l">مفعّلين الإشعارات</div></div>
+          <div class="stat"><div class="v">${num(data.promo || 0)}</div><div class="l">منهم مشتركين بالعروض</div></div>
+        </div>
         <div class="sec"><h2>أكتر الأصناف مشاهدة (30 يوم)</h2></div>
         <div class="a-card bars">${bars(data.views)}</div>
         <div class="sec"><h2>أكتر الأصناف انضافت للسلة</h2></div>

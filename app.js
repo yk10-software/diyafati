@@ -2276,6 +2276,14 @@
   if (!cached) $('#grid').innerHTML = '<div class="empty" style="grid-column:1/-1">لحظة، عم نجيب الأصناف...</div>';
   bind();
   refreshCatalog();
+  // التثبيت بينعد مرة لكل موبايل: لحظة ما يتثبّت، أو أول فتحة من أيقونة التطبيق (آيفون)
+  const countInstall = () => {
+    if (ls.get('diyafati_installed', false)) return;
+    ls.set('diyafati_installed', true);
+    track('install');
+  };
+  window.addEventListener('appinstalled', countInstall);
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) countInstall();
   // الزائر بينعد مرة وحدة باليوم من نفس الموبايل
   const today = new Date().toDateString();
   if (ls.get('diyafati_seen', null) !== today) { ls.set('diyafati_seen', today); track('visit'); }

@@ -789,7 +789,9 @@
   const stepOf = p => p.unit !== 'كيلو' ? 1
     : Number(p.qty_step) || qtyStep(p.unit, minQty(p));
   // بيرجّع الكمية لأقرب قيمة مسموحة لفوق (مثلاً إذا المحل غيّر أقل كمية)
-  const snapQty = (q, p) => Math.min(100, Math.max(minQty(p), Math.ceil(Number(q) / stepOf(p) - 1e-9) * stepOf(p)));
+  // round2 ضرورية: 3 × 0.2 بالجافاسكربت = 0.6000000000000001 والسيرفر بيرفضها
+  const round2 = n => Math.round(n * 100) / 100;
+  const snapQty = (q, p) => round2(Math.min(100, Math.max(minQty(p), Math.ceil(Number(q) / stepOf(p) - 1e-9) * stepOf(p))));
 
   function stepperHTML(qty, p, small) {
     return `
@@ -799,7 +801,7 @@
         <button type="button" data-step="-1" aria-label="تنقيص" ${qty <= minQty(p) ? 'disabled' : ''}>−</button>
       </div>`;
   }
-  const stepQty = (qty, p, dir) => Math.min(100, Math.max(minQty(p), Math.round((qty + stepOf(p) * dir) / stepOf(p)) * stepOf(p)));
+  const stepQty = (qty, p, dir) => round2(Math.min(100, Math.max(minQty(p), Math.round((qty + stepOf(p) * dir) / stepOf(p)) * stepOf(p))));
 
   function openProduct(id) {
     const p = findProduct(id);

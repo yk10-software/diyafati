@@ -918,6 +918,8 @@ body.in-panel .toast { bottom: calc(150px + var(--safe-b)); }
 .circle svg { width: 20px; height: 20px; }
 .c-call { background: var(--butter-soft); color: var(--cocoa); border: 1px solid var(--line); }
 .c-wa { background: var(--whats); color: #fff; }
+.c-bell { background: #fff; color: var(--cocoa); border: 1px solid var(--line); cursor: pointer; }
+.c-bell.on { background: var(--cocoa); color: var(--butter); border-color: var(--cocoa); }
 .o-kv { margin-bottom: 10px; }
 .o-kv p { display: flex; gap: 10px; margin: 8px 0; font-size: 14px; line-height: 1.45; }
 .o-kv svg { width: 18px; height: 18px; color: var(--muted); flex: 0 0 auto; margin-top: 2px; }

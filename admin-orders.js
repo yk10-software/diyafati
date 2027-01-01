@@ -35,6 +35,8 @@
 
   let tab = 'new';
 
+  const BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>';
+
   const when = iso => new Date(iso).toLocaleDateString('ar-SY-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ });
   const clock = iso => new Date(iso).toLocaleTimeString('ar-SY-u-nu-latn', { hour: 'numeric', minute: '2-digit', timeZone: TZ });
   const delivery = o => o.delivery_mode === 'scheduled' ? `${when(o.scheduled_at)}، ${clock(o.scheduled_at)}` : 'بأقرب وقت';
@@ -123,6 +125,8 @@
 
       <div class="a-card o-cust">
         <div class="who"><b>${escapeHTML(o.customer_name)}</b><span dir="ltr">${escapeHTML(o.phone)}</span></div>
+        ${next && 'wa_notify' in o && !state.settings.wa_status_notify ? `
+        <button class="circle c-bell${o.wa_notify ? ' on' : ''}" type="button" id="oBell" aria-pressed="${o.wa_notify}" aria-label="خبّر الزبون بهالطلب عالواتس">${BELL}</button>` : ''}
         <a class="circle c-call" href="tel:${escapeHTML(o.phone)}" aria-label="اتصال">${icon('phone')}</a>
         <a class="circle c-wa" href="https://wa.me/${waNumber(o.phone)}" target="_blank" rel="noopener" aria-label="واتساب">${icon('wa')}</a>
       </div>
@@ -152,6 +156,8 @@
       ${next ? '<button class="btn danger" id="oCancel" style="margin-top:10px">إلغاء الطلب</button>' : '<button class="btn danger" id="oDelete" style="margin-top:14px">حذف الطلب نهائياً</button>'}
     `);
 
+    $('#oBell', sheet)?.addEventListener('click', e => { e.currentTarget.disabled = true; setNotify(o, !o.wa_notify); });
+
     // إذا الزبون طلب حذف معلوماته (سياسة الخصوصية). الأصناف والتقييم بينحذفوا معه
     if (!next) {
       A.confirmTwice($('#oDelete', sheet), 'اضغط مرة تانية، الحذف ما بيرجع', async () => {
@@ -180,6 +186,15 @@
       fail(err);
       openOrder(o.id);
     }
+  }
+
+  // الجرس: رسائل واتساب لهالطلب بس، بيبعتها البوت لما تتغيّر حالته
+  async function setNotify(o, on) {
+    try {
+      replace(await db(sb.from('orders').update({ wa_notify: on }).eq('id', o.id).select(SELECT).single()));
+      toast(on ? 'الزبون بيوصله واتس بهالطلب' : 'وقفنا رسائل هالطلب');
+    } catch (err) { fail(err); }
+    openOrder(o.id);
   }
 
   function replace(order) {

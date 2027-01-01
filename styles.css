@@ -290,6 +290,47 @@ body:has(#cartBar:not([hidden])) .yk-foot { padding-bottom: calc(20px + 70px + v
 }
 .cartbar[hidden] { display: none; }
 
+/* زر الشات العائم: روبوت ضيافتي، وبيطلع فوق شريط السلة لما تبين */
+.chat-fab {
+  position: fixed; z-index: 30; bottom: calc(10px + var(--safe-b)); left: max(10px, calc(50% - 250px));
+  width: 72px; height: 88px; display: block;
+  filter: drop-shadow(0 5px 7px rgba(58, 38, 20, .35));
+  transition: translate var(--walk, 3s) ease-in-out, transform .25s ease, opacity .25s ease, bottom .25s ease;
+}
+.bot { width: 100%; height: 100%; overflow: visible; animation: botFloat 3s ease-in-out infinite; }
+.chat-fab:hover { transform: scale(1.08); }
+.chat-fab:active { transform: scale(.9); }
+.chat-fab.is-scrolling { transform: scale(.7); opacity: .75; }
+.bot-head { transform-origin: 40px 58px; transition: rotate .2s ease; }
+.bot-pupils { transition: translate .15s ease; }
+.bot-eyes { transform-origin: 40px 35px; animation: botBlink 5s infinite; }
+.bot-lamp { animation: botLamp 3s ease-in-out infinite; }
+.bot-arm-l { transform-origin: 17px 66px; }
+.bot-arm-r { transform-origin: 63px 66px; }
+.chat-fab.is-walking .bot { animation: botStep .45s ease-in-out infinite; }
+.chat-fab.is-walking .bot-arm { animation: botSwing .45s ease-in-out infinite alternate; }
+.chat-fab.is-calling .bot-arm-r { animation: botWave .6s ease-in-out 4; }
+.chat-fab.is-calling .bot-head { animation: botNod 1.2s ease 2; }
+@keyframes botFloat { 50% { transform: translateY(-3px); } }
+@keyframes botStep { 25% { transform: translateY(-3px) rotate(-6deg); } 75% { transform: translateY(-3px) rotate(6deg); } }
+@keyframes botSwing { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+@keyframes botWave { 50% { transform: rotate(-140deg); } }
+@keyframes botNod { 30% { transform: rotate(-9deg); } 65% { transform: rotate(8deg); } }
+@keyframes botBlink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+@keyframes botLamp { 50% { fill: #1B9A53; } }
+@media (prefers-reduced-motion: reduce) { .chat-fab .bot, .chat-fab .bot * { animation: none !important; } }
+
+.chat-tip {
+  position: fixed; z-index: 30; bottom: calc(106px + var(--safe-b)); left: 14px;
+  max-width: min(240px, calc(100vw - 96px)); padding: 9px 13px; border-radius: 14px;
+  background: #fff; border: 1px solid var(--line); color: var(--ink); font-size: 14px; font-weight: 600;
+  box-shadow: 0 6px 18px rgba(58, 38, 20, .18); pointer-events: none;
+  opacity: 0; transform: translateY(8px) scale(.95); transition: opacity .3s ease, transform .3s ease, bottom .25s ease;
+}
+.chat-tip.show { opacity: 1; transform: none; }
+.cartbar:not([hidden]) ~ .chat-fab { bottom: calc(80px + var(--safe-b)); }
+.cartbar:not([hidden]) ~ .chat-tip { bottom: calc(170px + var(--safe-b)); }
+
 /* ---------- الأزرار ---------- */
 .btn {
   display: flex; align-items: center; justify-content: center; gap: 10px;

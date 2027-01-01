@@ -385,9 +385,9 @@ begin
 
   -- رقم الطلب للعرض: A1..A999 وبعدها B1..B999 (بعد Z بتصير AA)، والتوكن السري (64 حرف عشوائي)
   loop
-    select repeat(chr(65 + ((s - 1) / 999 % 26)::int), ((s - 1) / 999 / 26 + 1)::int) || ((s - 1) % 999 + 1)
+    select repeat(chr(65 + ((x.n - 1) / 999 % 26)::int), ((x.n - 1) / 999 / 26 + 1)::int) || ((x.n - 1) % 999 + 1)
       into v_code
-      from (select nextval('public.orders_code_seq') as s) x;
+      from (select nextval('public.orders_code_seq') as n) x;
     exit when not exists (select 1 from public.orders o where o.code = v_code);
   end loop;
   v_token := replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');

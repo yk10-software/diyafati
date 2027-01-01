@@ -20,7 +20,16 @@ function formatPrice(n) {
 // الكمية بالحكي: ربع كيلو، نص كيلو، تلات أرباع كيلو، 1 كيلو، كيلو وربع، 2 كيلو ونص...
 function formatQty(q, unit) {
   if (unit !== 'كيلو') return q + ' ' + unit;
-  const quarters = Math.round(Number(q) * 4);
+  const grams = Math.round(Number(q) * 1000);
+  // الوقية = 200 غرام (القهوة)، وأي كمية مو من مضاعفات الربع بتنكتب بالغرام
+  if (grams % 250) {
+    if (grams === 200) return 'وقية (200 غرام)';
+    const kilos = Math.floor(grams / 1000);
+    const rest = (grams % 1000) + ' غرام';
+    if (!kilos) return rest;
+    return (kilos === 1 ? 'كيلو' : kilos + ' كيلو') + ' و' + rest;
+  }
+  const quarters = grams / 250;
   const whole = Math.floor(quarters / 4);
   const part = ['', 'ربع', 'نص', 'تلات أرباع'][quarters % 4];
   if (!whole) return part + ' كيلو';

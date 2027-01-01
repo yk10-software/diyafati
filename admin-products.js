@@ -181,6 +181,7 @@
           <span>بينباع بـ <small>(أقل كمية، وبيزيد فيها)</small></span>
           <select name="qty_step">
             <option value="" ${p.qty_step == null ? 'selected' : ''}>حسب الإعدادات (${formatQty(Number(state.settings.min_kilo) || 0.5, 'كيلو')})</option>
+            <option value="0.2" ${Number(p.qty_step) === 0.2 ? 'selected' : ''}>وقية (200 غرام)</option>
             <option value="0.25" ${Number(p.qty_step) === 0.25 ? 'selected' : ''}>ربع كيلو</option>
             <option value="0.5" ${Number(p.qty_step) === 0.5 ? 'selected' : ''}>نص كيلو</option>
             <option value="1" ${Number(p.qty_step) === 1 ? 'selected' : ''}>كيلو</option>

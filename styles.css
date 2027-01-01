@@ -298,16 +298,17 @@ body:has(#cartBar:not([hidden])) .yk-foot { padding-bottom: calc(20px + 70px + v
   animation: chatColor 6s ease-in-out infinite;
   transition: translate var(--walk, 3s) ease-in-out, transform .25s ease, opacity .25s ease, bottom .25s ease;
 }
-.chat-fab svg { width: 48px; height: 48px; }
-.chat-fab.is-walking svg { animation: chatStep .45s ease-in-out infinite; }
-@keyframes chatStep { 25% { transform: translateY(-3px) rotate(-7deg); } 75% { transform: translateY(-3px) rotate(7deg); } }
-.cat-pupils { transition: transform .15s ease; }
-.cat-eyes { transform-origin: 24px 27px; animation: chatBlink 5s infinite; }
-@keyframes chatBlink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+/* رمز ضيافتي المفرغ: منلوّنه بالقناع حتى يبيّن فاتح عالدائرة */
+.chat-mark {
+  width: 34px; height: 36px; background: var(--butter); transition: translate .15s ease;
+  -webkit-mask: url(img/logo-mark.png) center / contain no-repeat; mask: url(img/logo-mark.png) center / contain no-repeat;
+}
+.chat-fab.is-walking .chat-mark { animation: chatRoll .9s linear infinite; }
+.chat-fab.is-calling .chat-mark { animation: chatWiggle .9s ease; }
+@keyframes chatRoll { to { transform: rotate(360deg); } }
 .chat-fab:hover { transform: scale(1.08); }
 .chat-fab:active { transform: scale(.9); }
 .chat-fab.is-scrolling { transform: scale(.75); opacity: .7; }
-.chat-fab.is-calling svg { animation: chatWiggle .9s ease; }
 @keyframes chatColor { 0%, 35% { background: var(--cocoa); } 50%, 85% { background: #1B9A53; } 100% { background: var(--cocoa); } }
 @keyframes chatWiggle { 20% { transform: rotate(-14deg) scale(1.1); } 45% { transform: rotate(12deg) scale(1.1); } 70% { transform: rotate(-6deg); } }
 
@@ -321,7 +322,7 @@ body:has(#cartBar:not([hidden])) .yk-foot { padding-bottom: calc(20px + 70px + v
 .chat-tip.show { opacity: 1; transform: none; }
 .cartbar:not([hidden]) ~ .chat-fab { bottom: calc(80px + var(--safe-b)); }
 .cartbar:not([hidden]) ~ .chat-tip { bottom: calc(150px + var(--safe-b)); }
-@media (prefers-reduced-motion: reduce) { .chat-fab, .chat-fab svg, .cat-eyes { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .chat-fab, .chat-mark { animation: none !important; } }
 
 /* ---------- الأزرار ---------- */
 .btn {

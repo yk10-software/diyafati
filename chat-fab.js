@@ -1,9 +1,9 @@
-/* زر الشات: قطة صغيرة بتمشي أسفل الشاشة، عيونها بتلحق الإصبع، وبتحكي كل شوي */
+/* زر الشات: رمز ضيافتي بيمشي أسفل الشاشة، وبيميل صوب الإصبع، وبتحكي كل شوي */
 (() => {
   const fab = document.querySelector('.chat-fab');
   const tip = document.querySelector('.chat-tip');
   if (!fab || !tip) return;
-  const pupils = fab.querySelector('.cat-pupils');
+  const mark = fab.querySelector('.chat-mark');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const TEXTS = [
     'اسأل المساعد الذكي عالواتس ✨',
@@ -15,7 +15,7 @@
 
   const look = (dx, dy) => {
     const len = Math.hypot(dx, dy) || 1;
-    pupils.style.transform = `translate(${(dx / len) * 2.4}px, ${(dy / len) * 2.4}px)`;
+    mark.style.translate = `${(dx / len) * 3}px ${(dy / len) * 3}px`;
   };
   const follow = e => {
     const r = fab.getBoundingClientRect();
